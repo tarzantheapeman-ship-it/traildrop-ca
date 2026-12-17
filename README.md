@@ -7,9 +7,9 @@ A Canadian backpacking gear deal aggregator with multi-facet filtering, sorting,
 - `index.html` — Responsive storefront & filter interface (Vanilla HTML/CSS/JS, zero build step)
 - `styles.css` — Bespoke alpine/stone/spruce stylesheet (mobile drawer, card grid with product photos, compact table, compare modal)
 - `app.js` — Client-side search, faceted filtering, cross-store matching, sorting, watchlist (`localStorage`), and CSV export
-- `data/deals.json` — Normalized CAD deal catalog + retailer metadata (seeded with a verified December 17, 2026 snapshot across MEC, The Last Hunt, Geartrade, SAIL, and SportChek)
-- `scripts/fetch_deals.py` — Zero-dependency Python 3 updater that fetches public Shopify `/collections/<handle>/products.json` endpoints and/or merges affiliate CSV feeds (AvantLink CA, Impact, Rakuten, CJ)
-- `scripts/sources.json` — Retailer feed URLs, Canadian brand list, and affiliate link templates
+- `data/deals.json` — Normalized CAD deal catalog + retailer metadata across Geartrade, SAIL, Altitude Sports, The Last Hunt, Mountain Warehouse, MEC, Canadian Tire, Arc'teryx, and SportChek (plus metadata for monitored stores Durston Gear, Mount Trail, and Canadian Outdoor Equipment)
+- `scripts/fetch_deals.py` — Zero-dependency Python 3 updater that fetches public Shopify `/collections/<handle>/products.json` and `/products.json` endpoints (with optional USD→CAD conversion via `fxRates`), server-rendered Next.js PLP catalog pages (Altitude Sports, The Last Hunt), and/or merges affiliate CSV feeds (AvantLink CA, Impact, Rakuten, CJ) via `--csv`
+- `scripts/sources.json` — Retailer feed URLs, FX rates, Canadian brand list, and affiliate link templates
 
 ## Run Locally
 
@@ -21,16 +21,16 @@ python3 -m http.server 8080
 
 ## Refresh Deals
 
-Fetch live Shopify sale collections (merging into existing deals):
+Fetch live automated feeds — Geartrade, SAIL, Durston Gear, Mount Trail (Shopify) plus Altitude Sports and The Last Hunt (PLP) — merging into existing deals:
 
 ```bash
 python3 scripts/fetch_deals.py --keep-existing
 ```
 
-Import an affiliate network CSV export (e.g., from AvantLink CA or Impact):
+Import an affiliate network CSV export (e.g. for Canadian Tire, Mountain Warehouse, Arc'teryx, MEC, SportChek, or Canadian Outdoor Equipment):
 
 ```bash
-python3 scripts/fetch_deals.py --skip-shopify --keep-existing --csv avantlink-mec.csv
+python3 scripts/fetch_deals.py --skip-shopify --skip-plp --keep-existing --csv avantlink-mec.csv
 ```
 
 To automate monetization, fill in `affiliateTemplates` in `scripts/sources.json` using `{url}` as the destination placeholder, then re-run `fetch_deals.py` on a schedule (e.g. a GitHub Action or Cloud Scheduler job).

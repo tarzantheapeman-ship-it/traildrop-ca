@@ -3,8 +3,9 @@
 TrailDrop CA — Deal feed updater.
 
 Refreshes data/deals.json from:
-  1. Public Shopify collection JSON endpoints (e.g. Geartrade, SAIL)
-  2. Affiliate network CSV feeds (AvantLink CA, Impact, Rakuten, CJ) via --csv
+  1. Public Shopify collection/catalog JSON endpoints (e.g. Geartrade, SAIL, Durston Gear, Mount Trail)
+  2. Server-rendered Next.js PLP catalog pages (Altitude Sports, The Last Hunt)
+  3. Affiliate network CSV feeds (AvantLink CA, Impact, Rakuten, CJ) via --csv
 
 Uses Python 3 standard library only (no third-party packages required).
 Respects HTTP errors cleanly and never attempts to bypass anti-bot protections.
@@ -15,6 +16,7 @@ from __future__ import annotations
 import argparse
 import csv
 import datetime as dt
+import html as htmllib
 import json
 import re
 import sys
@@ -27,16 +29,16 @@ from typing import Any
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_CONFIG = ROOT / "scripts" / "sources.json"
 DEFAULT_OUTPUT = ROOT / "data" / "deals.json"
-USER_AGENT = "TrailDropCA/1.0 (+https://example.ca/traildrop; deal-aggregator)"
+USER_AGENT = "TrailDropCA/1.0 (+https://traildrop.ca; deal-aggregator)"
 
 CATEGORY_RULES: list[tuple[str, tuple[str, ...]]] = [
-    ("Tents & Shelters", ("tent", "tarp", "bivy", "footprint", "shelter", "hammock", "stake", "guyline")),
-    ("Sleeping Pads", ("sleeping pad", "sleeping mat", "air mattress", "foam mat", "tensor", "neoair", "switchback", "zoom ul", "pillow")),
+    ("Tents & Shelters", ("tent", "tarp", "bivy", "bivvy", "footprint", "shelter", "hammock", "stake", "guyline")),
+    ("Sleeping Pads", ("sleeping pad", "sleeping mat", "camping mat", "air mattress", "airbed", "camping cot", "camp cot", "folding cot", "foam mat", "sit mat", "tensor", "neoair", "switchback", "zoom ul", "pillow")),
     ("Sleeping Bags & Quilts", ("sleeping bag", "quilt", "mummy bag", "bag liner", "revelation", "enigma", "disco", "solar eco", "solar ultra")),
-    ("Backpacks", ("backpack", "daypack", "pack ", " rucksack", "fastpack", "talon", "atmos", "aether", "amber", "kyte", "miko")),
+    ("Backpacks", ("backpack", "daypack", "pack ", "rucksack", "fastpack", "waist pack", "hip pack", "talon", "atmos", "aether", "amber", "kyte", "miko")),
     ("Camp Kitchen", ("stove", "pot", "kettle", "cook set", "cookware", "spork", "cutlery", "bottle", "reservoir", "filter", "hydration", "mug", "cup")),
-    ("Footwear", ("boot", "trail run", "hiking shoe", "trail shoe", "hiker", "sandal", "gtx", "moab", "challenger", "timp", "norvan", "aequilibrium")),
-    ("Apparel & Rain Gear", ("jacket", "hoody", "hoodie", "rain pant", "pant", "fleece", "merino", "base layer", "tee", "shirt", "vest", "parka", "anorak")),
+    ("Footwear", ("boot", "trail run", "hiking shoe", "trail shoe", "running shoe", "approach shoe", "hiker", "sandal", "gtx", "moab", "challenger", "timp", "norvan", "aequilibrium")),
+    ("Apparel & Rain Gear", ("jacket", "hoody", "hoodie", "rain pant", "pant", "fleece", "merino", "base layer", "tee", "shirt", "vest", "parka", "anorak", "toque", "beanie", "glove", "mitten")),
 ]
 
 
@@ -54,7 +56,7 @@ def extract_capacity(title: str) -> str | None:
 
 
 def extract_volume(title: str) -> int | None:
-    m = re.search(r"\b(\d{1,3})\s*(?:\+\s*\d+\s*)?l\b", title, re.I)
+    m = re.search(r"\b(\d{1,3})\s*(?:\+\s*\d+\s*)?-?\s*l\b", title, re.I)
     if not m:
         return None
     val = int(m.group(1))
@@ -68,9 +70,9 @@ def extract_temp_c(title: str) -> int | None:
 
 def extract_gender(text: str) -> str:
     low = text.lower()
-    if "women" in low or "wmns" in low or "sl " in low:
+    if "women" in low or "wmns" in low or "femme" in low:
         return "Women's"
-    if "men's" in low or "mens" in low or " men" in low:
+    if "men's" in low or "mens" in low or " men" in low or "homme" in low:
         return "Men's"
     if "youth" in low or "kid" in low or "junior" in low:
         return "Youth"
@@ -105,22 +107,34 @@ def fetch_json(url: str, timeout: int = 15) -> Any:
         return json.loads(resp.read().decode("utf-8"))
 
 
+def fetch_text(url: str, timeout: int = 20) -> str:
+    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept": "text/html,application/xhtml+xml"})
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        return resp.read().decode("utf-8", "replace")
+
+
 def fetch_shopify_source(src: dict[str, Any], cfg: dict[str, Any]) -> list[dict[str, Any]]:
     deals: list[dict[str, Any]] = []
     retailer = src["retailer"]
     base = src["baseUrl"].rstrip("/")
-    collection = src["collection"]
+    collection = (src.get("collection") or "all").strip()
     max_pages = int(src.get("maxPages", 3))
     min_disc = int(cfg.get("minDiscountPct", 10))
+    currency = (src.get("currency") or "CAD").upper()
+    fx_rates = cfg.get("fxRates") or {"CAD": 1.0, "USD": 1.40}
+    fx_mult = float(fx_rates.get(currency, 1.0))
     ca_brands = {b.lower() for b in cfg.get("canadianBrands", [])}
     templates = cfg.get("affiliateTemplates", {})
 
     for page in range(1, max_pages + 1):
-        endpoint = f"{base}/collections/{collection}/products.json?limit=250&page={page}"
+        if collection == "all":
+            endpoint = f"{base}/products.json?limit=250&page={page}"
+        else:
+            endpoint = f"{base}/collections/{collection}/products.json?limit=250&page={page}"
         try:
             payload = fetch_json(endpoint)
         except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as exc:
-            print(f"[warn] {retailer} page {page}: {exc}", file=sys.stderr)
+            print(f"[warn] {retailer} ({collection}) page {page}: {exc}", file=sys.stderr)
             break
 
         products = payload.get("products") or []
@@ -136,8 +150,8 @@ def fetch_shopify_source(src: dict[str, Any], cfg: dict[str, Any]) -> list[dict[
                 if var.get("available"):
                     any_stock = True
                 try:
-                    sale = float(var.get("price") or 0)
-                    reg = float(var.get("compare_at_price") or 0)
+                    sale = float(var.get("price") or 0) * fx_mult
+                    reg = float(var.get("compare_at_price") or 0) * fx_mult
                 except ValueError:
                     continue
                 if reg > sale > 0:
@@ -156,9 +170,11 @@ def fetch_shopify_source(src: dict[str, Any], cfg: dict[str, Any]) -> list[dict[
             tags = " ".join(prod.get("tags") or [])
             blob = f"{brand} {title} {prod.get('product_type', '')} {tags}"
             handle = prod.get("handle") or ""
-            product_url = f"{base}/products/{urllib.parse.quote(handle)}" if handle else f"{base}/collections/{collection}"
+            fallback_url = base if collection == "all" else f"{base}/collections/{collection}"
+            product_url = f"{base}/products/{urllib.parse.quote(handle)}" if handle else fallback_url
             images = prod.get("images") or []
             image_url = (images[0].get("src") or "").strip() if images else None
+            temp_c = extract_temp_c(title)
 
             deals.append({
                 "id": slugify(f"{retailer}-{brand}-{title}"),
@@ -177,8 +193,8 @@ def fetch_shopify_source(src: dict[str, Any], cfg: dict[str, Any]) -> list[dict[
                 "gender": extract_gender(blob),
                 "capacity": extract_capacity(title),
                 "volumeL": extract_volume(title),
-                "tempC": extract_temp_c(title),
-                "season": "All-Season" if "all-season" in blob.lower() else ("Winter" if (extract_temp_c(title) or 99) <= -10 else None),
+                "tempC": temp_c,
+                "season": "All-Season" if "all-season" in blob.lower() else ("Winter" if (temp_c if temp_c is not None else 99) <= -10 else None),
                 "rating": None,
                 "color": None,
                 "compareGroup": None,
@@ -186,7 +202,121 @@ def fetch_shopify_source(src: dict[str, Any], cfg: dict[str, Any]) -> list[dict[
                 "url": apply_affiliate(product_url, retailer, templates, src.get("affiliateParams")),
             })
 
-    print(f"[ok] {retailer}: fetched {len(deals)} discounted items")
+    print(f"[ok] {retailer} ({collection}): fetched {len(deals)} discounted items")
+    return deals
+
+
+def fetch_plp_source(src: dict[str, Any], cfg: dict[str, Any]) -> list[dict[str, Any]]:
+    """
+    Parse server-rendered Next.js PLP product cards (<article data-testid="plp-product-card">)
+    used by Altitude Sports and The Last Hunt. Only includes items carrying a discount badge
+    and two distinct CAD prices (regularPrice > salePrice).
+    """
+    deals: list[dict[str, Any]] = []
+    retailer = src["retailer"]
+    base = src["baseUrl"].rstrip("/")
+    path = src["path"]
+    max_pages = int(src.get("maxPages", 3))
+    min_disc = int(cfg.get("minDiscountPct", 10))
+    exclude_kw = [k.lower() for k in (src.get("excludeKeywords") or [])]
+    ca_brands = {b.lower() for b in cfg.get("canadianBrands", [])}
+    templates = cfg.get("affiliateTemplates", {})
+    seen_hrefs: set[str] = set()
+
+    for page in range(1, max_pages + 1):
+        sep = "&" if "?" in path else "?"
+        endpoint = f"{base}{path}" if page == 1 else f"{base}{path}{sep}page={page}"
+        try:
+            raw_html = fetch_text(endpoint)
+        except (urllib.error.URLError, TimeoutError) as exc:
+            print(f"[warn] {retailer} ({path}) page {page}: {exc}", file=sys.stderr)
+            break
+
+        clean = re.sub(r"<(style|script|svg)\b[^>]*>.*?</\1>", "", raw_html, flags=re.S | re.I)
+        articles = re.findall(r'<article\b[^>]*data-testid="plp-product-card"[^>]*>.*?</article>', clean, flags=re.S)
+        if not articles:
+            break
+
+        new_on_page = 0
+        for art in articles:
+            href_m = re.search(r'href="(/p/[^"]+)"', art)
+            if not href_m:
+                continue
+            href = href_m.group(1)
+            if href in seen_hrefs or any(tok in href for tok in ("giftcard", "gift-card", "magazine")):
+                continue
+            seen_hrefs.add(href)
+            new_on_page += 1
+
+            # Require an explicit negative percent discount badge on the card
+            if not re.search(r"-\d{1,2}%", art):
+                continue
+
+            brand_m = re.search(r'data-testid="product-brand"[^>]*>([^<]+)<', art)
+            alt_m = re.search(r'alt="([^"]+)"', art)
+            if not brand_m or not alt_m:
+                continue
+            brand = htmllib.unescape(brand_m.group(1)).strip()
+            title = re.sub(r"^Product image for\s+", "", htmllib.unescape(alt_m.group(1)).strip(), flags=re.I)
+            title = re.sub(rf"^{re.escape(brand)}\s*[-–:]\s*", "", title, flags=re.I).strip()
+            if not title:
+                continue
+
+            plain = htmllib.unescape(re.sub(r"<[^>]+>", " ", art))
+            price_pairs = re.findall(r"C\$\s*([\d,]+)\s*\.\s*(\d{2})", plain)
+            prices = [float(f"{whole.replace(',', '')}.{cents}") for whole, cents in price_pairs]
+            if len(prices) < 2:
+                continue
+            sale = min(prices)
+            reg = max(prices)
+            if not (reg > sale > 0):
+                continue
+            disc = round((1 - sale / reg) * 100)
+            if disc < min_disc:
+                continue
+
+            blob = f"{brand} {title}"
+            if exclude_kw and any(kw in blob.lower() for kw in exclude_kw):
+                continue
+
+            src_m = re.search(r'src="(https://img\.[^"]+)"', art)
+            image_url = None
+            if src_m:
+                image_url = htmllib.unescape(src_m.group(1)).strip()
+                image_url = re.sub(r"([?&])w=\d+", r"\1w=640", image_url)
+
+            product_url = f"{base}{urllib.parse.quote(href, safe='/')}"
+            temp_c = extract_temp_c(title)
+            deals.append({
+                "id": slugify(f"{retailer}-{brand}-{title}"),
+                "brand": brand,
+                "title": title,
+                "category": classify_category(blob),
+                "retailer": retailer,
+                "salePrice": round(sale, 2),
+                "regularPrice": round(reg, 2),
+                "discountPct": disc,
+                "dealType": src.get("dealType", "Sale"),
+                "inStock": True,
+                "finalSale": bool(src.get("finalSale", False)),
+                "canadianBrand": brand.lower() in ca_brands,
+                "ultralight": is_ultralight(blob),
+                "gender": extract_gender(blob),
+                "capacity": extract_capacity(title),
+                "volumeL": extract_volume(title),
+                "tempC": temp_c,
+                "season": "All-Season" if "all-season" in blob.lower() else ("Winter" if (temp_c if temp_c is not None else 99) <= -10 else None),
+                "rating": None,
+                "color": None,
+                "compareGroup": None,
+                "imageUrl": image_url,
+                "url": apply_affiliate(product_url, retailer, templates, src.get("affiliateParams")),
+            })
+
+        if new_on_page == 0:
+            break
+
+    print(f"[ok] {retailer} ({path}): fetched {len(deals)} discounted items")
     return deals
 
 
@@ -290,6 +420,7 @@ def main() -> int:
     parser.add_argument("--csv", type=Path, action="append", default=[], help="Affiliate CSV feed(s) to merge")
     parser.add_argument("--keep-existing", action="store_true", help="Keep existing deals when merging new feeds")
     parser.add_argument("--skip-shopify", action="store_true", help="Skip live Shopify JSON requests")
+    parser.add_argument("--skip-plp", action="store_true", help="Skip live Next.js PLP catalog requests")
     args = parser.parse_args()
 
     cfg = json.loads(args.config.read_text(encoding="utf-8"))
@@ -309,6 +440,11 @@ def main() -> int:
     if not args.skip_shopify:
         for src in cfg.get("shopifyCollections", []):
             for d in fetch_shopify_source(src, cfg):
+                merge_deal(d)
+
+    if not args.skip_plp:
+        for src in cfg.get("plpCatalogSources", []):
+            for d in fetch_plp_source(src, cfg):
                 merge_deal(d)
 
     for csv_path in args.csv:

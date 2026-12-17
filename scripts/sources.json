@@ -1,5 +1,9 @@
 {
   "minDiscountPct": 10,
+  "fxRates": {
+    "CAD": 1.0,
+    "USD": 1.40
+  },
   "canadianBrands": [
     "MEC",
     "Arc'teryx",
@@ -7,18 +11,24 @@
     "Hillsound",
     "Adotec",
     "Durston",
+    "Durston Gear",
     "Kuma",
+    "Kuma Outdoor Gear",
     "Suluk 46",
     "Little Shop of Hammocks",
     "Northern Ultralight",
     "Geartrade",
-    "Taiga Works"
+    "Taiga Works",
+    "Mount Trail",
+    "Canadian Tire",
+    "Woods",
+    "Outbound"
   ],
   "shopifyCollections": [
     {
       "retailer": "Geartrade",
       "baseUrl": "https://geartrade.ca",
-      "collection": "sale-1",
+      "collection": "sale-view-all",
       "dealType": "Sale",
       "finalSale": false,
       "maxPages": 4,
@@ -32,6 +42,155 @@
       "finalSale": false,
       "maxPages": 3,
       "affiliateParams": {}
+    },
+    {
+      "retailer": "SAIL",
+      "baseUrl": "https://www.sail.ca/en-ca",
+      "collection": "deals-outdoor-gear-backpacks",
+      "dealType": "Sale",
+      "finalSale": false,
+      "maxPages": 3,
+      "affiliateParams": {}
+    },
+    {
+      "retailer": "SAIL",
+      "baseUrl": "https://www.sail.ca/en-ca",
+      "collection": "deals-outdoor-gear-hiking",
+      "dealType": "Sale",
+      "finalSale": false,
+      "maxPages": 3,
+      "affiliateParams": {}
+    },
+    {
+      "retailer": "SAIL",
+      "baseUrl": "https://www.sail.ca/en-ca",
+      "collection": "deals-camping-sleeping-gear",
+      "dealType": "Sale",
+      "finalSale": false,
+      "maxPages": 2,
+      "affiliateParams": {}
+    },
+    {
+      "retailer": "SAIL",
+      "baseUrl": "https://www.sail.ca/en-ca",
+      "collection": "deals-camping-tents",
+      "dealType": "Sale",
+      "finalSale": false,
+      "maxPages": 2,
+      "affiliateParams": {}
+    },
+    {
+      "retailer": "SAIL",
+      "baseUrl": "https://www.sail.ca/en-ca",
+      "collection": "deals-camping-camp-kitchen",
+      "dealType": "Sale",
+      "finalSale": false,
+      "maxPages": 2,
+      "affiliateParams": {}
+    },
+    {
+      "retailer": "SAIL",
+      "baseUrl": "https://www.sail.ca/en-ca",
+      "collection": "deals-camping-hydration",
+      "dealType": "Sale",
+      "finalSale": false,
+      "maxPages": 2,
+      "affiliateParams": {}
+    },
+    {
+      "retailer": "Durston Gear",
+      "baseUrl": "https://durstongear.com",
+      "collection": "all",
+      "currency": "USD",
+      "dealType": "Sale",
+      "finalSale": false,
+      "maxPages": 2,
+      "affiliateParams": {}
+    },
+    {
+      "retailer": "Mount Trail",
+      "baseUrl": "https://mounttrail.com",
+      "collection": "all",
+      "currency": "CAD",
+      "dealType": "Sale",
+      "finalSale": false,
+      "maxPages": 3,
+      "affiliateParams": {}
+    }
+  ],
+  "plpCatalogSources": [
+    {
+      "retailer": "Altitude Sports",
+      "baseUrl": "https://www.altitude-sports.com",
+      "path": "/c/tents-and-shelters",
+      "dealType": "Sale",
+      "finalSale": false,
+      "maxPages": 3
+    },
+    {
+      "retailer": "Altitude Sports",
+      "baseUrl": "https://www.altitude-sports.com",
+      "path": "/c/sleeping-bags",
+      "dealType": "Sale",
+      "finalSale": false,
+      "maxPages": 3
+    },
+    {
+      "retailer": "Altitude Sports",
+      "baseUrl": "https://www.altitude-sports.com",
+      "path": "/c/sleeping-pads",
+      "dealType": "Sale",
+      "finalSale": false,
+      "maxPages": 3
+    },
+    {
+      "retailer": "Altitude Sports",
+      "baseUrl": "https://www.altitude-sports.com",
+      "path": "/c/camp-kitchen",
+      "dealType": "Sale",
+      "finalSale": false,
+      "maxPages": 3
+    },
+    {
+      "retailer": "Altitude Sports",
+      "baseUrl": "https://www.altitude-sports.com",
+      "path": "/c/camping-and-hiking-camping-gear",
+      "dealType": "Sale",
+      "finalSale": false,
+      "maxPages": 4
+    },
+    {
+      "retailer": "Altitude Sports",
+      "baseUrl": "https://www.altitude-sports.com",
+      "path": "/c/backpacks",
+      "dealType": "Sale",
+      "finalSale": false,
+      "maxPages": 3,
+      "excludeKeywords": ["laptop sleeve", "briefcase", "diaper", "school backpack", "tote", "toiletry", "luggage", "handbag", "messenger"]
+    },
+    {
+      "retailer": "The Last Hunt",
+      "baseUrl": "https://www.thelasthunt.com",
+      "path": "/c/tents-and-shelters",
+      "dealType": "Outlet",
+      "finalSale": true,
+      "maxPages": 2
+    },
+    {
+      "retailer": "The Last Hunt",
+      "baseUrl": "https://www.thelasthunt.com",
+      "path": "/c/sleeping-bags",
+      "dealType": "Outlet",
+      "finalSale": true,
+      "maxPages": 2
+    },
+    {
+      "retailer": "The Last Hunt",
+      "baseUrl": "https://www.thelasthunt.com",
+      "path": "/c/camping-and-hiking-camping-gear",
+      "dealType": "Outlet",
+      "finalSale": true,
+      "maxPages": 3
     }
   ],
   "affiliateTemplates": {
@@ -39,7 +198,22 @@
     "The Last Hunt": "",
     "Geartrade": "",
     "SAIL": "",
-    "SportChek": ""
+    "SportChek": "",
+    "Altitude Sports": "",
+    "Mountain Warehouse": "",
+    "Canadian Tire": "",
+    "Arc'teryx": "",
+    "Durston Gear": "",
+    "Mount Trail": "",
+    "Canadian Outdoor Equipment": ""
   },
+  "manualCsvSources": [
+    "Canadian Tire (JS-rendered/Akamai — import via affiliate CSV)",
+    "Mountain Warehouse CA (client-side rendered — import via affiliate CSV)",
+    "Arc'teryx Canada (HTTP 406 on direct fetch — import via affiliate CSV)",
+    "Canadian Outdoor Equipment (HTTP 403 on direct fetch; everyday-low-price model)",
+    "MEC (HTTP 403 on direct fetch — import via AvantLink CA CSV)",
+    "SportChek (JS-rendered — import via affiliate CSV)"
+  ],
   "notes": "To monetize via AvantLink CA, Impact, Rakuten, or CJ, set affiliateTemplates[retailer] to a wrapper template containing {url}, e.g. 'https://www.avantlink.com/click.php?tt=cl&mi=12345&pw=67890&url={url}'."
 }
