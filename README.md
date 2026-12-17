@@ -1,0 +1,61 @@
+# TrailDrop CA
+
+A Canadian backpacking gear deal aggregator with multi-facet filtering, sorting, cross-retailer price comparison, side-by-side comparison, saved kit watchlist, and CSV/JSON feed import.
+
+## Project Structure
+
+- `index.html` — Responsive storefront & filter interface (Vanilla HTML/CSS/JS, zero build step)
+- `styles.css` — Bespoke alpine/stone/spruce stylesheet (mobile drawer, card grid, compact table, compare modal)
+- `app.js` — Client-side search, faceted filtering, cross-store matching, sorting, watchlist (`localStorage`), CSV export, and JSON/CSV feed import
+- `data/deals.json` — Normalized CAD deal catalog + retailer metadata (seeded with a verified December 17, 2026 snapshot across MEC, The Last Hunt, Geartrade, SAIL, and SportChek)
+- `scripts/fetch_deals.py` — Zero-dependency Python 3 updater that fetches public Shopify `/collections/<handle>/products.json` endpoints and/or merges affiliate CSV feeds (AvantLink CA, Impact, Rakuten, CJ)
+- `scripts/sources.json` — Retailer feed URLs, Canadian brand list, and affiliate link templates
+
+## Run Locally
+
+Serve the folder with any static file server (required so `fetch('data/deals.json')` works):
+
+```bash
+python3 -m http.server 8080
+```
+
+## Refresh Deals
+
+Fetch live Shopify sale collections (merging into existing deals):
+
+```bash
+python3 scripts/fetch_deals.py --keep-existing
+```
+
+Import an affiliate network CSV export (e.g., from AvantLink CA or Impact):
+
+```bash
+python3 scripts/fetch_deals.py --skip-shopify --keep-existing --csv avantlink-mec.csv
+```
+
+To automate monetization, fill in `affiliateTemplates` in `scripts/sources.json` using `{url}` as the destination placeholder, then re-run `fetch_deals.py` on a schedule (e.g. a GitHub Action or Cloud Scheduler job).
+
+## Display Ads (Google AdSense)
+
+Because this is a website (not a native Android/iOS app), it uses **Google AdSense** rather than Google AdMob (which is mobile-app-only). Responsive banner slots are wired for:
+- Top leaderboard (`#ad-top`)
+- In-feed banner every 12 deal cards
+- Bottom leaderboard (`#ad-bottom`)
+
+To enable live ads once approved by Google AdSense:
+1. Replace `pub-0000000000000000` in `ads.txt` with your publisher ID.
+2. In `app.js`, update `AD_CONFIG.clientId` (`ca-pub-...`), fill in `AD_CONFIG.slots`, and set `AD_CONFIG.enabled = true`.
+3. To hide the dashed placeholder previews before approval, set `AD_CONFIG.previewPlaceholders = false`.
+4. Update `[yourdomain.ca]` and `[hello@yourdomain.ca]` in `privacy.html`.
+
+## Deploy to Cloudflare Pages + GitHub Actions
+
+1. Push this repository to GitHub.
+2. In the **Cloudflare Dashboard**, go to **Workers & Pages → Create → Pages → Connect to Git** and select your repo.
+3. Use these build settings:
+   - **Production branch:** `main`
+   - **Framework preset:** `None`
+   - **Build command:** *(leave blank)*
+   - **Build output directory:** `.`
+4. Click **Save and Deploy**. Cloudflare Pages automatically applies `_headers` and serves `ads.txt` at the root.
+5. In GitHub, open the **Actions** tab to confirm `.github/workflows/refresh-deals.yml` is enabled (it runs daily at 13:00 UTC and can also be triggered manually via **Run workflow**). Whenever `data/deals.json` changes, the commit triggers an automatic Cloudflare Pages redeploy.

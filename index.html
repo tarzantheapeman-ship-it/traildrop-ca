@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en-CA">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TrailDrop CA — Canadian Backpacking Gear Deals &amp; Price Finder</title>
+  <meta name="description" content="Compare discounted backpacking tents, packs, sleeping bags, pads, and trail gear across Canadian outdoor retailers with deep filtering and cross-store price matching." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to deals</a>
+
+  <header class="site-header" id="site-header">
+    <div class="header-inner">
+      <div class="brand-group">
+        <button class="icon-btn mobile-only" id="open-filters-btn" type="button" aria-label="Open filters" aria-controls="filter-sidebar" aria-expanded="false">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="7" y1="12" x2="17" y2="12"/><line x1="10" y1="18" x2="14" y2="18"/></svg>
+          <span class="filter-badge hidden" id="mobile-filter-count">0</span>
+        </button>
+        <a class="brand-mark" href="#" id="brand-reset">
+          <svg class="brand-icon" width="28" height="28" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+            <rect width="32" height="32" rx="8" fill="currentColor"/>
+            <path d="M6 23L13.5 11L18.2 18.2L21.2 14L26 23H6Z" fill="#f6f4ef"/>
+            <circle cx="22.5" cy="9.5" r="2.2" fill="#ea7a3d"/>
+          </svg>
+          <span class="brand-text">
+            <span class="brand-name">TrailDrop</span>
+            <span class="brand-region">CA</span>
+          </span>
+        </a>
+      </div>
+
+      <div class="search-wrap" role="search">
+        <svg class="search-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.65" y2="16.65"/></svg>
+        <input id="search-input" type="search" placeholder="Search gear, brand, or retailer (e.g. Tensor, MSR, Osprey 40L)..." autocomplete="off" aria-label="Search backpacking deals" />
+        <kbd class="search-kbd" aria-hidden="true">/</kbd>
+      </div>
+
+      <div class="header-actions">
+        <button class="ghost-btn" id="unit-toggle-btn" type="button" title="Toggle temperature unit">°C</button>
+        <button class="ghost-btn" id="open-import-btn" type="button">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          <span>Import Feed</span>
+        </button>
+        <button class="saved-btn" id="open-saved-btn" type="button" aria-label="Open saved kit">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+          <span>Saved</span>
+          <span class="pill-count" id="saved-count">0</span>
+        </button>
+      </div>
+    </div>
+
+    <nav class="category-bar" aria-label="Gear categories">
+      <div class="category-strip" id="category-strip"></div>
+    </nav>
+  </header>
+
+  <section class="intro-band" aria-label="Deal overview">
+    <div class="intro-inner">
+      <div class="intro-copy">
+        <h1>Backpacking gear deals across Canada.</h1>
+        <p id="snapshot-note">Verified CAD clearance, outlet, and sale prices from Canadian outdoor retailers. Always confirm live price and stock at checkout.</p>
+      </div>
+      <dl class="summary-stats" aria-label="Live filtered summary">
+        <div class="stat-item">
+          <dt>Matching Deals</dt>
+          <dd id="stat-count">—</dd>
+        </div>
+        <div class="stat-item">
+          <dt>Avg. Discount</dt>
+          <dd id="stat-avg">—</dd>
+        </div>
+        <div class="stat-item">
+          <dt>Top Savings</dt>
+          <dd id="stat-max" class="accent-ember">—</dd>
+        </div>
+        <div class="stat-item">
+          <dt>Multi-Store Matches</dt>
+          <dd id="stat-matches">—</dd>
+        </div>
+      </dl>
+    </div>
+  </section>
+
+  <div class="drawer-backdrop hidden" id="drawer-backdrop"></div>
+
+  <div class="workspace-shell">
+    <aside class="filter-sidebar" id="filter-sidebar" aria-label="Deal filters">
+      <div class="sidebar-head">
+        <h2>Filters</h2>
+        <div class="sidebar-head-actions">
+          <button class="text-link" id="reset-filters-btn" type="button">Reset all</button>
+          <button class="icon-btn mobile-only" id="close-filters-btn" type="button" aria-label="Close filters">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="sidebar-body">
+        <fieldset class="facet">
+          <legend>Quick Toggles</legend>
+          <label class="switch-row"><input type="checkbox" id="toggle-instock" checked /><span>In stock only</span></label>
+          <label class="switch-row"><input type="checkbox" id="toggle-ultralight" /><span>Ultralight / Lite only</span></label>
+          <label class="switch-row"><input type="checkbox" id="toggle-canadian" /><span>Canadian brands only</span></label>
+          <label class="switch-row"><input type="checkbox" id="toggle-nofinalsale" /><span>Exclude final sale</span></label>
+          <label class="switch-row"><input type="checkbox" id="toggle-freeship" /><span>Qualifies for free shipping</span></label>
+          <label class="switch-row"><input type="checkbox" id="toggle-compareonly" /><span>Cross-store matches only</span></label>
+          <label class="switch-row"><input type="checkbox" id="toggle-savedonly" /><span>Saved items only</span></label>
+        </fieldset>
+
+        <fieldset class="facet">
+          <legend>Price (CAD)</legend>
+          <div class="price-inputs">
+            <label class="num-field"><span>Min</span><input type="number" id="price-min" min="0" step="10" placeholder="0" /></label>
+            <span class="range-sep">–</span>
+            <label class="num-field"><span>Max</span><input type="number" id="price-max" min="0" step="10" placeholder="1400" /></label>
+          </div>
+          <input type="range" id="price-slider" min="0" max="1400" step="10" value="1400" aria-label="Maximum price in CAD" />
+          <div class="chip-grid" id="price-presets">
+            <button type="button" class="mini-chip" data-max-price="50">Under $50</button>
+            <button type="button" class="mini-chip" data-max-price="100">Under $100</button>
+            <button type="button" class="mini-chip" data-max-price="250">Under $250</button>
+            <button type="button" class="mini-chip" data-max-price="500">Under $500</button>
+          </div>
+        </fieldset>
+
+        <fieldset class="facet">
+          <legend>Minimum Discount <span class="legend-val" id="discount-label">Any</span></legend>
+          <input type="range" id="discount-slider" min="0" max="60" step="5" value="0" aria-label="Minimum discount percentage" />
+          <div class="chip-grid" id="discount-presets">
+            <button type="button" class="mini-chip" data-min-disc="20">20%+</button>
+            <button type="button" class="mini-chip" data-min-disc="30">30%+</button>
+            <button type="button" class="mini-chip" data-min-disc="40">40%+</button>
+            <button type="button" class="mini-chip" data-min-disc="50">50%+</button>
+          </div>
+        </fieldset>
+
+        <fieldset class="facet">
+          <legend>Retailer</legend>
+          <div class="check-list" id="retailer-list"></div>
+        </fieldset>
+
+        <fieldset class="facet">
+          <legend>Brand</legend>
+          <input type="search" id="brand-search" class="facet-search" placeholder="Filter brands..." aria-label="Filter brands" />
+          <div class="check-list scroll-list" id="brand-list"></div>
+        </fieldset>
+
+        <fieldset class="facet">
+          <legend>Deal Type</legend>
+          <div class="check-list" id="dealtype-list"></div>
+        </fieldset>
+
+        <fieldset class="facet">
+          <legend>Gender / Fit</legend>
+          <div class="chip-grid" id="gender-chips"></div>
+        </fieldset>
+
+        <fieldset class="facet">
+          <legend>Season</legend>
+          <div class="chip-grid" id="season-chips"></div>
+        </fieldset>
+
+        <fieldset class="facet">
+          <legend>Temp Rating (Sleep)</legend>
+          <select id="temp-filter" aria-label="Temperature rating">
+            <option value="all">Any rating</option>
+            <option value="winter">Winter (≤ -10°C / 14°F)</option>
+            <option value="3season">3-Season (-9°C to 0°C)</option>
+            <option value="summer">Summer (&gt; 0°C / 32°F)</option>
+          </select>
+        </fieldset>
+
+        <fieldset class="facet">
+          <legend>Tent Capacity</legend>
+          <div class="chip-grid" id="capacity-chips"></div>
+        </fieldset>
+
+        <fieldset class="facet">
+          <legend>Pack Volume</legend>
+          <select id="volume-filter" aria-label="Pack volume">
+            <option value="all">Any volume</option>
+            <option value="day">Daypack (&lt; 30L)</option>
+            <option value="overnight">Overnight / UL (30–55L)</option>
+            <option value="multiday">Multi-day / Expedition (56L+)</option>
+          </select>
+        </fieldset>
+      </div>
+    </aside>
+
+    <main class="results-pane" id="main-content">
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <span class="result-label" id="result-label">Loading deals...</span>
+        </div>
+        <div class="toolbar-right">
+          <label class="sort-wrap">
+            <span>Sort</span>
+            <select id="sort-select" aria-label="Sort deals">
+              <option value="value">Best Value</option>
+              <option value="discount">Biggest % Off</option>
+              <option value="savings">Most $ Saved</option>
+              <option value="price-asc">Price: Low to High</option>
+              <option value="price-desc">Price: High to Low</option>
+              <option value="rating">Top Rated</option>
+              <option value="brand">Brand (A–Z)</option>
+              <option value="retailer">Retailer (A–Z)</option>
+            </select>
+          </label>
+          <div class="view-switch" role="group" aria-label="Layout view">
+            <button type="button" class="view-btn active" id="view-grid-btn" aria-pressed="true" title="Card grid">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+            </button>
+            <button type="button" class="view-btn" id="view-table-btn" aria-pressed="false" title="Compact table">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+            </button>
+          </div>
+          <button type="button" class="ghost-btn compact" id="export-csv-btn" title="Export filtered deals as CSV">Export CSV</button>
+        </div>
+      </div>
+
+      <div class="active-chips hidden" id="active-chips" aria-label="Active filters"></div>
+      <div class="promo-strip" id="promo-strip" aria-label="Active retailer promos"></div>
+
+      <div class="ad-slot-wrap" id="ad-top" aria-label="Advertisement"></div>
+
+      <div id="deals-grid" class="deals-grid" aria-live="polite"></div>
+
+      <div id="deals-table-wrap" class="table-wrap hidden" aria-live="polite">
+        <table class="deals-table">
+          <thead>
+            <tr>
+              <th class="col-check"><span class="sr-only">Compare</span></th>
+              <th>Item</th>
+              <th>Category</th>
+              <th>Retailer</th>
+              <th class="num">Sale</th>
+              <th class="num">Reg.</th>
+              <th class="num">Off</th>
+              <th class="num">Save</th>
+              <th>Specs</th>
+              <th><span class="sr-only">Actions</span></th>
+            </tr>
+          </thead>
+          <tbody id="deals-tbody"></tbody>
+        </table>
+      </div>
+
+      <div id="empty-state" class="empty-state hidden">
+        <h3>No matching gear found</h3>
+        <p>Try widening your price ceiling, lowering the minimum discount, or toggling off "In stock only".</p>
+        <button type="button" class="primary-btn" id="empty-reset-btn">Clear all filters</button>
+      </div>
+
+      <div class="ad-slot-wrap ad-slot-bottom" id="ad-bottom" aria-label="Advertisement"></div>
+    </main>
+  </div>
+
+  <div class="compare-dock hidden" id="compare-dock" role="region" aria-label="Compare tray">
+    <div class="compare-dock-inner">
+      <div class="compare-items" id="compare-dock-items"></div>
+      <div class="compare-actions">
+        <button type="button" class="ghost-btn compact" id="clear-compare-btn">Clear</button>
+        <button type="button" class="primary-btn" id="open-compare-btn">Compare (<span id="compare-count">0</span>)</button>
+      </div>
+    </div>
+  </div>
+
+  <dialog class="modal" id="compare-modal" aria-labelledby="compare-title">
+    <div class="modal-head">
+      <h2 id="compare-title">Side-by-Side Comparison</h2>
+      <button type="button" class="icon-btn" data-close="compare-modal" aria-label="Close comparison">✕</button>
+    </div>
+    <div class="modal-body table-scroll" id="compare-body"></div>
+  </dialog>
+
+  <dialog class="modal modal-narrow" id="saved-modal" aria-labelledby="saved-title">
+    <div class="modal-head">
+      <h2 id="saved-title">Saved Kit Watchlist</h2>
+      <button type="button" class="icon-btn" data-close="saved-modal" aria-label="Close watchlist">✕</button>
+    </div>
+    <div class="modal-body" id="saved-body"></div>
+  </dialog>
+
+  <dialog class="modal modal-narrow" id="import-modal" aria-labelledby="import-title">
+    <div class="modal-head">
+      <h2 id="import-title">Import Live Deal Feed</h2>
+      <button type="button" class="icon-btn" data-close="import-modal" aria-label="Close import modal">✕</button>
+    </div>
+    <div class="modal-body import-body">
+      <p>Load a <code>deals.json</code> file generated by <code>scripts/fetch_deals.py</code>, or upload an affiliate CSV export (AvantLink, Impact, Rakuten, CJ) with columns like <code>title</code>, <code>brand</code>, <code>retailer</code>, <code>sale_price</code>, <code>regular_price</code>, <code>url</code>.</p>
+      <label class="dropzone" id="import-dropzone">
+        <input type="file" id="import-file-input" accept=".json,.csv" />
+        <strong>Choose a JSON or CSV file</strong>
+        <span>Processed locally in your browser — nothing is uploaded.</span>
+      </label>
+      <p class="import-status" id="import-status" role="status"></p>
+      <div class="import-footer">
+        <button type="button" class="ghost-btn compact" id="restore-default-btn">Restore Default Snapshot</button>
+      </div>
+    </div>
+  </dialog>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <p><strong>TrailDrop CA</strong> · All prices in CAD. Links open each Canadian retailer's verified sale page. Some links may become affiliate links once configured in <code>scripts/sources.json</code>.</p>
+      <p class="footer-meta"><a href="privacy.html">Privacy Policy</a> · <span id="footer-timestamp">Snapshot: 2026-12-17</span></p>
+    </div>
+  </footer>
+
+  <script src="app.js" defer></script>
+</body>
+</html>

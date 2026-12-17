@@ -1,0 +1,45 @@
+{
+  "minDiscountPct": 10,
+  "canadianBrands": [
+    "MEC",
+    "Arc'teryx",
+    "SAIL",
+    "Hillsound",
+    "Adotec",
+    "Durston",
+    "Kuma",
+    "Suluk 46",
+    "Little Shop of Hammocks",
+    "Northern Ultralight",
+    "Geartrade",
+    "Taiga Works"
+  ],
+  "shopifyCollections": [
+    {
+      "retailer": "Geartrade",
+      "baseUrl": "https://geartrade.ca",
+      "collection": "sale-1",
+      "dealType": "Sale",
+      "finalSale": false,
+      "maxPages": 4,
+      "affiliateParams": {}
+    },
+    {
+      "retailer": "SAIL",
+      "baseUrl": "https://www.sail.ca/en-ca",
+      "collection": "deals-camping",
+      "dealType": "Sale",
+      "finalSale": false,
+      "maxPages": 3,
+      "affiliateParams": {}
+    }
+  ],
+  "affiliateTemplates": {
+    "MEC": "",
+    "The Last Hunt": "",
+    "Geartrade": "",
+    "SAIL": "",
+    "SportChek": ""
+  },
+  "notes": "To monetize via AvantLink CA, Impact, Rakuten, or CJ, set affiliateTemplates[retailer] to a wrapper template containing {url}, e.g. 'https://www.avantlink.com/click.php?tt=cl&mi=12345&pw=67890&url={url}'."
+}
