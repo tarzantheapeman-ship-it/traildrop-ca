@@ -205,12 +205,14 @@
     "Arc'teryx": "",
     "Durston Gear": "",
     "Mount Trail": "",
-    "Canadian Outdoor Equipment": ""
+    "Canadian Outdoor Equipment": "",
+    "Bass Pro Shops": ""
   },
   "manualCsvSources": [
     "Canadian Tire (JS-rendered/Akamai — import via affiliate CSV)",
     "Mountain Warehouse CA (client-side rendered — import via affiliate CSV)",
     "Arc'teryx Canada (HTTP 406 on direct fetch — import via affiliate CSV)",
+    "Bass Pro Shops Canada / basspro.ca (HTTP 403 on direct fetch — import via affiliate CSV)",
     "Canadian Outdoor Equipment (HTTP 403 on direct fetch; everyday-low-price model)",
     "MEC (HTTP 403 on direct fetch — import via AvantLink CA CSV)",
     "SportChek (JS-rendered — import via affiliate CSV)"
