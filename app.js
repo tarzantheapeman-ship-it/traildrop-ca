@@ -600,28 +600,35 @@
           cm && cm.isLowest ? "Best CA" : "",
         ].filter(Boolean).join(" · ");
         return `
-          <tr>
-            <td><input type="checkbox" data-compare="${esc(d.id)}" ${compared ? "checked" : ""} aria-label="Compare ${esc(d.title)}" /></td>
-            <td>
+          <tr class="${!d.inStock ? "sold-out" : ""}">
+            <td class="col-check">
+              <label class="tbl-check-wrap">
+                <input type="checkbox" data-compare="${esc(d.id)}" ${compared ? "checked" : ""} aria-label="Compare ${esc(d.title)}" />
+                <span class="tbl-check-label">Compare</span>
+              </label>
+            </td>
+            <td class="col-item">
               <div class="tbl-item-cell">
                 ${thumbHtml(d, "tbl-thumb")}
-                <div>
-                  <div class="tbl-title">${esc(d.title)}</div>
+                <div class="tbl-item-text">
+                  <div class="tbl-title"><a class="tbl-title-link" href="${safeUrl(d.url)}" target="_blank" rel="noopener noreferrer">${esc(d.title)}</a></div>
                   <div class="tbl-brand">${esc(d.brand)}${d.canadianBrand ? " · CA" : ""}${d.rating ? ` · ★ ${d.rating.toFixed(1)}` : ""}${!d.inStock ? " · Sold out" : ""}</div>
+                  <div class="tbl-mobile-meta">${esc(d.retailer)}${specs ? ` · ${esc(specs)}` : ""}</div>
                 </div>
               </div>
             </td>
-            <td>${esc(d.category)}</td>
-            <td>${esc(d.retailer)}</td>
-            <td class="num"><strong>${fmtCAD(d.salePrice)}</strong></td>
-            <td class="num" style="color:var(--ink-soft);text-decoration:line-through">${fmtCAD(d.regularPrice)}</td>
-            <td class="num accent-ember"><strong>-${d.discountPct}%</strong></td>
-            <td class="num">${fmtCAD(d.savings)}</td>
-            <td>${esc(specs || "—")}</td>
-            <td style="white-space:nowrap">
-              <button type="button" class="text-link" data-save="${esc(d.id)}">${saved ? "Saved" : "Save"}</button>
-              &nbsp;
-              <a class="text-link" href="${safeUrl(d.url)}" target="_blank" rel="noopener noreferrer">Open ↗</a>
+            <td class="col-cat">${esc(d.category)}</td>
+            <td class="col-retailer">${esc(d.retailer)}</td>
+            <td class="col-sale num"><strong>${fmtCAD(d.salePrice)}</strong></td>
+            <td class="col-reg num">${fmtCAD(d.regularPrice)}</td>
+            <td class="col-off num accent-ember"><strong>-${d.discountPct}%</strong></td>
+            <td class="col-save num">${fmtCAD(d.savings)}</td>
+            <td class="col-specs">${esc(specs || "—")}</td>
+            <td class="col-actions">
+              <div class="tbl-actions-wrap">
+                <button type="button" class="text-link tbl-save-btn${saved ? " is-saved" : ""}" data-save="${esc(d.id)}">${saved ? "Saved" : "Save"}</button>
+                <a class="text-link tbl-open-link" href="${safeUrl(d.url)}" target="_blank" rel="noopener noreferrer">Open ↗</a>
+              </div>
             </td>
           </tr>
         `;
