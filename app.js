@@ -246,15 +246,28 @@
 
   function renderPromos() {
     const el = $("promo-strip");
-    const items = Object.values(state.retailers).filter((r) => r.promoNote);
+    const items = Object.values(state.retailers)
+      .filter((r) => r.promoNote)
+      .sort((a, b) => a.name.localeCompare(b.name));
     if (!items.length) {
       el.classList.add("hidden");
       return;
     }
     el.classList.remove("hidden");
-    el.innerHTML = items
+    const listHtml = items
       .map((r) => `<div class="promo-tag"><strong>${esc(r.name)}:</strong> ${esc(r.promoNote)}</div>`)
       .join("");
+    el.innerHTML = `
+      <details class="promo-dropdown">
+        <summary class="promo-summary">
+          <span class="promo-summary-main">
+            <span class="promo-summary-label">Store deal highlights</span>
+            <span class="promo-summary-count">${items.length}</span>
+          </span>
+          <svg class="promo-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+        </summary>
+        <div class="promo-list">${listHtml}</div>
+      </details>`;
   }
 
   function countBy(deals, fn) {
