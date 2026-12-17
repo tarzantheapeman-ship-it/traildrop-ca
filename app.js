@@ -734,18 +734,6 @@
     $("saved-modal").showModal();
   }
 
-  function exportCsv(list) {
-    const headers = ["Brand", "Title", "Category", "Retailer", "SalePriceCAD", "RegularPriceCAD", "DiscountPct", "SavingsCAD", "InStock", "DealType", "FinalSale", "CanadianBrand", "Ultralight", "Gender", "Capacity", "VolumeL", "TempC", "Season", "Rating", "URL"];
-    const cell = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
-    const rows = [headers.join(","), ...list.map((d) => [d.brand, d.title, d.category, d.retailer, d.salePrice, d.regularPrice, d.discountPct, d.savings, d.inStock, d.dealType, d.finalSale, d.canadianBrand, d.ultralight, d.gender, d.capacity, d.volumeL, d.tempC, d.season, d.rating, d.url].map(cell).join(","))];
-    const blob = new Blob([rows.join("\n")], { type: "text/csv;charset=utf-8;" });
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = `traildrop-ca-deals-${new Date().toISOString().slice(0, 10)}.csv`;
-    a.click();
-    URL.revokeObjectURL(a.href);
-  }
-
   function resetAll() {
     state.category = "All";
     state.search = "";
@@ -788,11 +776,9 @@
     render();
   }
 
-  let lastFiltered = [];
   function render() {
     const { groups, meta } = computeCompareIndex(state.deals);
     const filtered = sortDeals(getFilteredDeals(), meta);
-    lastFiltered = filtered;
 
     renderCategories();
     renderDynamicFacets();
@@ -995,8 +981,6 @@
     document.querySelectorAll("[data-close]").forEach((btn) => {
       btn.addEventListener("click", () => $(btn.dataset.close).close());
     });
-
-    $("export-csv-btn").addEventListener("click", () => exportCsv(lastFiltered));
   }
 
   async function loadDefault() {

@@ -6,7 +6,7 @@ A Canadian backpacking gear deal aggregator with multi-facet filtering, sorting,
 
 - `index.html` — Responsive storefront & filter interface (Vanilla HTML/CSS/JS, zero build step)
 - `styles.css` — Bespoke alpine/stone/spruce stylesheet (mobile drawer, card grid with product photos, compact table, compare modal)
-- `app.js` — Client-side search, faceted filtering, cross-store matching, sorting, watchlist (`localStorage`), and CSV export
+- `app.js` — Client-side search, faceted filtering, cross-store matching, sorting, and watchlist (`localStorage`)
 - `data/deals.json` — Normalized CAD deal catalog + retailer metadata across Geartrade, SAIL, Altitude Sports, The Last Hunt, Bass Pro Shops, Mountain Warehouse, MEC, Canadian Tire, Arc'teryx, and SportChek (plus metadata for monitored stores Durston Gear, Mount Trail, and Canadian Outdoor Equipment)
 - `scripts/fetch_deals.py` — Zero-dependency Python 3 updater that fetches public Shopify `/collections/<handle>/products.json` and `/products.json` endpoints (with optional USD→CAD conversion via `fxRates`), server-rendered Next.js PLP catalog pages (Altitude Sports, The Last Hunt), and/or merges affiliate CSV feeds (AvantLink CA, Impact, Rakuten, CJ) via `--csv`
 - `scripts/sources.json` — Retailer feed URLs, FX rates, Canadian brand list, and affiliate link templates
