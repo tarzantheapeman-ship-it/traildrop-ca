@@ -4,10 +4,13 @@
   const STORAGE_SAVED = "traildrop_ca_saved_v1";
 
   // Note: Google AdMob is for native mobile apps only; websites use Google AdSense.
+  // The site-wide AdSense verification / Auto ads script is loaded in <head>.
+  // Once AdSense approves the site and you create manual display units, paste their
+  // numeric data-ad-slot IDs below and flip enabled to true.
   const AD_CONFIG = {
-    enabled: false, // Set to true after adding your real AdSense publisher & slot IDs
-    previewPlaceholders: true, // Shows subtle layout frames until live ads are enabled
-    clientId: "ca-pub-REPLACE_ME",
+    enabled: false,
+    previewPlaceholders: false,
+    clientId: "ca-pub-7504928624643329",
     inFeedInterval: 12,
     slots: {
       top: "REPLACE_TOP_SLOT",
@@ -29,6 +32,10 @@
 
   function ensureAdSenseScript() {
     if (adsenseScriptLoaded || !AD_CONFIG.enabled || !/^ca-pub-\d{10,}$/.test(AD_CONFIG.clientId)) return;
+    if (document.querySelector('script[src*="pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"]')) {
+      adsenseScriptLoaded = true;
+      return;
+    }
     adsenseScriptLoaded = true;
     const s = document.createElement("script");
     s.async = true;
