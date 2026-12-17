@@ -1,12 +1,12 @@
 # TrailDrop CA
 
-A Canadian backpacking gear deal aggregator with multi-facet filtering, sorting, cross-retailer price comparison, side-by-side comparison, saved kit watchlist, and CSV/JSON feed import.
+A Canadian backpacking gear deal aggregator with multi-facet filtering, sorting, cross-retailer price comparison, product photos, side-by-side comparison, and a saved kit watchlist.
 
 ## Project Structure
 
 - `index.html` — Responsive storefront & filter interface (Vanilla HTML/CSS/JS, zero build step)
-- `styles.css` — Bespoke alpine/stone/spruce stylesheet (mobile drawer, card grid, compact table, compare modal)
-- `app.js` — Client-side search, faceted filtering, cross-store matching, sorting, watchlist (`localStorage`), CSV export, and JSON/CSV feed import
+- `styles.css` — Bespoke alpine/stone/spruce stylesheet (mobile drawer, card grid with product photos, compact table, compare modal)
+- `app.js` — Client-side search, faceted filtering, cross-store matching, sorting, watchlist (`localStorage`), and CSV export
 - `data/deals.json` — Normalized CAD deal catalog + retailer metadata (seeded with a verified December 17, 2026 snapshot across MEC, The Last Hunt, Geartrade, SAIL, and SportChek)
 - `scripts/fetch_deals.py` — Zero-dependency Python 3 updater that fetches public Shopify `/collections/<handle>/products.json` endpoints and/or merges affiliate CSV feeds (AvantLink CA, Impact, Rakuten, CJ)
 - `scripts/sources.json` — Retailer feed URLs, Canadian brand list, and affiliate link templates

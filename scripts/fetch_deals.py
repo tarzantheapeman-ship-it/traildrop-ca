@@ -156,7 +156,9 @@ def fetch_shopify_source(src: dict[str, Any], cfg: dict[str, Any]) -> list[dict[
             tags = " ".join(prod.get("tags") or [])
             blob = f"{brand} {title} {prod.get('product_type', '')} {tags}"
             handle = prod.get("handle") or ""
-            product_url = f"{base}/products/{handle}" if handle else f"{base}/collections/{collection}"
+            product_url = f"{base}/products/{urllib.parse.quote(handle)}" if handle else f"{base}/collections/{collection}"
+            images = prod.get("images") or []
+            image_url = (images[0].get("src") or "").strip() if images else None
 
             deals.append({
                 "id": slugify(f"{retailer}-{brand}-{title}"),
@@ -180,6 +182,7 @@ def fetch_shopify_source(src: dict[str, Any], cfg: dict[str, Any]) -> list[dict[
                 "rating": None,
                 "color": None,
                 "compareGroup": None,
+                "imageUrl": image_url or None,
                 "url": apply_affiliate(product_url, retailer, templates, src.get("affiliateParams")),
             })
 
@@ -252,6 +255,7 @@ def import_affiliate_csv(csv_path: Path, cfg: dict[str, Any]) -> list[dict[str, 
                 "rating": None,
                 "color": None,
                 "compareGroup": None,
+                "imageUrl": pick(row, "image_url", "image", "img", "thumbnail", "picture_url") or None,
                 "url": apply_affiliate(url, retailer, templates),
             })
 
@@ -296,14 +300,20 @@ def main() -> int:
         for d in existing.get("deals", []):
             by_id[d["id"]] = d
 
+    def merge_deal(d: dict[str, Any]) -> None:
+        prev = by_id.get(d["id"])
+        if prev and not d.get("imageUrl") and prev.get("imageUrl"):
+            d["imageUrl"] = prev["imageUrl"]
+        by_id[d["id"]] = d
+
     if not args.skip_shopify:
         for src in cfg.get("shopifyCollections", []):
             for d in fetch_shopify_source(src, cfg):
-                by_id[d["id"]] = d
+                merge_deal(d)
 
     for csv_path in args.csv:
         for d in import_affiliate_csv(csv_path, cfg):
-            by_id[d["id"]] = d
+            merge_deal(d)
 
     deals = sorted(by_id.values(), key=lambda d: (-d["discountPct"], d["salePrice"]))
     assign_compare_groups(deals)

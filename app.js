@@ -2,7 +2,6 @@
   "use strict";
 
   const STORAGE_SAVED = "traildrop_ca_saved_v1";
-  const STORAGE_CUSTOM = "traildrop_ca_custom_feed_v1";
 
   // Note: Google AdMob is for native mobile apps only; websites use Google AdSense.
   const AD_CONFIG = {
@@ -476,6 +475,31 @@
     return tags.join("");
   }
 
+  function cardMediaHtml(d) {
+    const src = d.imageUrl ? safeUrl(d.imageUrl) : "#";
+    if (src === "#") return gearSvg(d.category);
+    return `<img class="gear-photo" src="${esc(src)}" alt="${esc(d.brand + " " + d.title)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-fallback-cat="${esc(d.category)}" />`;
+  }
+
+  function thumbHtml(d, cls) {
+    const src = d.imageUrl ? safeUrl(d.imageUrl) : "#";
+    if (src === "#") return "";
+    return `<img class="${cls}" src="${esc(src)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-hide-on-error="1" />`;
+  }
+
+  function wireImageFallbacks(root) {
+    root.querySelectorAll("img[data-fallback-cat]").forEach((img) => {
+      img.addEventListener("error", () => {
+        const box = img.closest(".card-visual");
+        if (box) box.classList.add("is-fallback");
+        img.outerHTML = gearSvg(img.dataset.fallbackCat || "");
+      }, { once: true });
+    });
+    root.querySelectorAll("img[data-hide-on-error]").forEach((img) => {
+      img.addEventListener("error", () => img.remove(), { once: true });
+    });
+  }
+
   function renderCards(list, compareMeta) {
     const grid = $("deals-grid");
     const step = Math.max(4, Number(AD_CONFIG.inFeedInterval) || 12);
@@ -485,6 +509,7 @@
         const saved = state.saved.has(d.id);
         const compared = state.compare.has(d.id);
         const badgeCls = d.discountPct >= 45 ? "disc-badge deep" : d.discountPct < 22 ? "disc-badge mild" : "disc-badge";
+        const hasImg = d.imageUrl && safeUrl(d.imageUrl) !== "#";
         let hint = "";
         if (cm) {
           hint = cm.isLowest
@@ -493,8 +518,8 @@
         }
         const card = `
           <article class="deal-card${d.inStock ? "" : " sold-out"}">
-            <div class="card-visual">
-              ${gearSvg(d.category)}
+            <div class="card-visual${hasImg ? "" : " is-fallback"}">
+              ${cardMediaHtml(d)}
               <span class="${badgeCls}">-${d.discountPct}%</span>
               <div class="card-top-right">
                 <button type="button" class="save-icon-btn${saved ? " saved" : ""}" data-save="${esc(d.id)}" aria-label="${saved ? "Remove from saved" : "Save deal"}" aria-pressed="${saved}">
@@ -534,11 +559,13 @@
         return card;
       })
       .join("");
+    wireImageFallbacks(grid);
     pushAdSlots(grid);
   }
 
   function renderTable(list, compareMeta) {
-    $("deals-tbody").innerHTML = list
+    const tbody = $("deals-tbody");
+    tbody.innerHTML = list
       .map((d) => {
         const cm = compareMeta.get(d.id);
         const compared = state.compare.has(d.id);
@@ -556,8 +583,13 @@
           <tr>
             <td><input type="checkbox" data-compare="${esc(d.id)}" ${compared ? "checked" : ""} aria-label="Compare ${esc(d.title)}" /></td>
             <td>
-              <div class="tbl-title">${esc(d.title)}</div>
-              <div class="tbl-brand">${esc(d.brand)}${d.canadianBrand ? " · CA" : ""}${d.rating ? ` · ★ ${d.rating.toFixed(1)}` : ""}${!d.inStock ? " · Sold out" : ""}</div>
+              <div class="tbl-item-cell">
+                ${thumbHtml(d, "tbl-thumb")}
+                <div>
+                  <div class="tbl-title">${esc(d.title)}</div>
+                  <div class="tbl-brand">${esc(d.brand)}${d.canadianBrand ? " · CA" : ""}${d.rating ? ` · ★ ${d.rating.toFixed(1)}` : ""}${!d.inStock ? " · Sold out" : ""}</div>
+                </div>
+              </div>
             </td>
             <td>${esc(d.category)}</td>
             <td>${esc(d.retailer)}</td>
@@ -575,6 +607,7 @@
         `;
       })
       .join("");
+    wireImageFallbacks(tbody);
   }
 
   function renderSummary(list, compareGroups) {
@@ -628,28 +661,31 @@
       ["Rating", (d) => (d.rating ? `★ ${d.rating.toFixed(1)}` : "—")],
       ["Link", (d) => `<a class="text-link" href="${safeUrl(d.url)}" target="_blank" rel="noopener noreferrer">View at ${esc(d.retailer)} ↗</a>`],
     ];
-    $("compare-body").innerHTML = `
+    const body = $("compare-body");
+    body.innerHTML = `
       <table class="compare-table">
         <thead>
-          <tr><th>Field</th>${items.map((d) => `<th>${esc(d.title)}</th>`).join("")}</tr>
+          <tr><th>Field</th>${items.map((d) => `<th>${thumbHtml(d, "cmp-thumb")}${esc(d.title)}</th>`).join("")}</tr>
         </thead>
         <tbody>
           ${rows.map(([label, fn]) => `<tr><th>${esc(label)}</th>${items.map((d) => `<td>${fn(d)}</td>`).join("")}</tr>`).join("")}
         </tbody>
       </table>
     `;
+    wireImageFallbacks(body);
     $("compare-modal").showModal();
   }
 
   function openSavedModal() {
     const items = [...state.saved].map((id) => state.deals.find((d) => d.id === id)).filter(Boolean);
+    const body = $("saved-body");
     if (!items.length) {
-      $("saved-body").innerHTML = `<p style="color:var(--ink-muted)">No saved gear yet. Bookmark any deal card to build a watchlist and calculate total kit savings.</p>`;
+      body.innerHTML = `<p style="color:var(--ink-muted)">No saved gear yet. Bookmark any deal card to build a watchlist and calculate total kit savings.</p>`;
     } else {
       const totalSale = items.reduce((s, d) => s + d.salePrice, 0);
       const totalReg = items.reduce((s, d) => s + d.regularPrice, 0);
       const totalSave = totalReg - totalSale;
-      $("saved-body").innerHTML = `
+      body.innerHTML = `
         <div class="saved-summary">
           <div><span>Kit Total (Sale)</span><strong>${fmtCAD(totalSale)}</strong></div>
           <div><span>Retail Value</span><strong>${fmtCAD(totalReg)}</strong></div>
@@ -658,9 +694,12 @@
         <div class="saved-list">
           ${items.map((d) => `
             <div class="saved-row">
-              <div class="saved-row-info">
-                <strong>${esc(d.brand)} — ${esc(d.title)}</strong>
-                <span>${esc(d.retailer)} · ${fmtCAD(d.salePrice)} (-${d.discountPct}%)</span>
+              <div style="display:flex;align-items:center;gap:10px;min-width:0">
+                ${thumbHtml(d, "saved-thumb")}
+                <div class="saved-row-info">
+                  <strong>${esc(d.brand)} — ${esc(d.title)}</strong>
+                  <span>${esc(d.retailer)} · ${fmtCAD(d.salePrice)} (-${d.discountPct}%)</span>
+                </div>
               </div>
               <div style="display:flex;gap:8px;align-items:center;flex-shrink:0">
                 <a class="text-link" href="${safeUrl(d.url)}" target="_blank" rel="noopener noreferrer">Open ↗</a>
@@ -670,6 +709,7 @@
           `).join("")}
         </div>
       `;
+      wireImageFallbacks(body);
     }
     $("saved-modal").showModal();
   }
@@ -684,69 +724,6 @@
     a.download = `traildrop-ca-deals-${new Date().toISOString().slice(0, 10)}.csv`;
     a.click();
     URL.revokeObjectURL(a.href);
-  }
-
-  function parseCsv(text) {
-    const lines = text.split(/\r?\n/).filter((l) => l.trim());
-    if (lines.length < 2) return [];
-    const splitLine = (line) => {
-      const out = [];
-      let cur = "", inQ = false;
-      for (let i = 0; i < line.length; i++) {
-        const ch = line[i];
-        if (ch === '"') {
-          if (inQ && line[i + 1] === '"') { cur += '"'; i++; }
-          else inQ = !inQ;
-        } else if (ch === "," && !inQ) {
-          out.push(cur.trim()); cur = "";
-        } else cur += ch;
-      }
-      out.push(cur.trim());
-      return out;
-    };
-    const headers = splitLine(lines[0]).map((h) => h.toLowerCase());
-    const idx = (...names) => names.map((n) => headers.indexOf(n)).find((i) => i >= 0);
-    const iTitle = idx("title", "product_name", "name");
-    const iBrand = idx("brand", "manufacturer");
-    const iRet = idx("retailer", "merchant", "store");
-    const iSale = idx("sale_price", "salepricecad", "price");
-    const iReg = idx("regular_price", "regularpricecad", "retail_price", "msrp");
-    const iUrl = idx("url", "buy_url", "link");
-    const iCat = idx("category", "department");
-    if (iTitle === undefined || iSale === undefined || iReg === undefined) return [];
-    const deals = [];
-    for (let r = 1; r < lines.length; r++) {
-      const cols = splitLine(lines[r]);
-      const title = cols[iTitle];
-      const sale = parseFloat((cols[iSale] || "").replace(/[^0-9.]/g, ""));
-      const reg = parseFloat((cols[iReg] || "").replace(/[^0-9.]/g, ""));
-      if (!title || !(reg > sale && sale > 0)) continue;
-      deals.push({
-        id: `csv-${r}-${Date.now()}`,
-        brand: cols[iBrand] || "Unknown",
-        title,
-        category: CATEGORIES.includes(cols[iCat]) ? cols[iCat] : "Accessories & Lighting",
-        retailer: cols[iRet] || "Imported",
-        salePrice: sale,
-        regularPrice: reg,
-        discountPct: Math.round((1 - sale / reg) * 100),
-        dealType: "Sale",
-        inStock: true,
-        finalSale: false,
-        canadianBrand: false,
-        ultralight: /ultralight|\bul\b|lite|carbon/i.test(title),
-        gender: "Unisex",
-        capacity: null,
-        volumeL: null,
-        tempC: null,
-        season: null,
-        rating: null,
-        color: null,
-        compareGroup: null,
-        url: cols[iUrl] || "#",
-      });
-    }
-    return deals;
   }
 
   function resetAll() {
@@ -985,7 +962,6 @@
     $("clear-compare-btn").addEventListener("click", () => { state.compare.clear(); render(); });
     $("open-compare-btn").addEventListener("click", openCompareModal);
     $("open-saved-btn").addEventListener("click", openSavedModal);
-    $("open-import-btn").addEventListener("click", () => { $("import-status").textContent = ""; $("import-modal").showModal(); });
 
     $("saved-body").addEventListener("click", (e) => {
       const btn = e.target.closest("[data-unsaved-modal]");
@@ -1001,37 +977,6 @@
     });
 
     $("export-csv-btn").addEventListener("click", () => exportCsv(lastFiltered));
-
-    $("import-file-input").addEventListener("change", async (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const text = await file.text();
-      try {
-        let payload;
-        if (file.name.toLowerCase().endsWith(".csv")) {
-          const deals = parseCsv(text);
-          if (!deals.length) throw new Error("No valid discounted rows found in CSV.");
-          payload = { ...state.raw, generatedAt: new Date().toISOString(), deals: [...deals, ...state.deals] };
-          $("import-status").textContent = `Imported ${deals.length} deals from ${file.name}.`;
-        } else {
-          const parsed = JSON.parse(text);
-          if (!Array.isArray(parsed.deals)) throw new Error("JSON must contain a 'deals' array.");
-          payload = parsed;
-          $("import-status").textContent = `Loaded ${parsed.deals.length} deals from ${file.name}.`;
-        }
-        saveJson(STORAGE_CUSTOM, payload);
-        hydrateData(payload);
-      } catch (err) {
-        $("import-status").textContent = `Error: ${err.message}`;
-      }
-      e.target.value = "";
-    });
-
-    $("restore-default-btn").addEventListener("click", async () => {
-      try { localStorage.removeItem(STORAGE_CUSTOM); } catch {}
-      await loadDefault();
-      $("import-status").textContent = "Restored default December 17, 2026 snapshot.";
-    });
   }
 
   async function loadDefault() {
@@ -1056,15 +1001,10 @@
   async function init() {
     bindEvents();
     mountStaticAds();
-    const custom = loadJson(STORAGE_CUSTOM, null);
-    if (custom && Array.isArray(custom.deals) && custom.deals.length) {
-      hydrateData(custom);
-      return;
-    }
     try {
       await loadDefault();
     } catch {
-      $("result-label").textContent = "Unable to load data/deals.json. Serve this folder via a local HTTP server or import a feed.";
+      $("result-label").textContent = "Unable to load deals right now. Please refresh the page.";
     }
   }
 
