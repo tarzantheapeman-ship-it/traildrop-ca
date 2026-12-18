@@ -590,6 +590,20 @@ def main() -> int:
     }
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(out, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+    sitemap_path = ROOT / "sitemap.xml"
+    if sitemap_path.exists():
+        today = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d")
+        sm = sitemap_path.read_text(encoding="utf-8")
+        updated = re.sub(
+            r"(<loc>https://traildrop\.ca/</loc>\s*<lastmod>)[^<]+(</lastmod>)",
+            rf"\g<1>{today}\g<2>",
+            sm,
+            count=1,
+        )
+        if updated != sm:
+            sitemap_path.write_text(updated, encoding="utf-8")
+
     print(f"[done] Wrote {len(deals)} deals to {args.output}")
     return 0
 

@@ -1,0 +1,28 @@
+{
+  "name": "TrailDrop CA — Canadian Backpacking Gear Deals",
+  "short_name": "TrailDrop CA",
+  "description": "Compare daily backpacking and camping gear deals in CAD across Canadian outdoor retailers.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f6f3ec",
+  "theme_color": "#1f5c45",
+  "lang": "en-CA",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/favicon-48x48.png",
+      "sizes": "48x48",
+      "type": "image/png"
+    },
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}

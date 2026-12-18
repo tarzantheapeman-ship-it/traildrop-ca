@@ -617,8 +617,44 @@ ins.adsbygoogle[data-ad-status="unfilled"] {
 .saved-row-info strong { display: block; font-size: 0.86rem; }
 .saved-row-info span { font-size: 0.76rem; color: var(--ink-muted); }
 
+.noscript-notice {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md);
+  padding: 16px 20px; margin: 12px 0; font-size: 0.9rem; color: var(--ink-muted); line-height: 1.5;
+}
+
+/* About & FAQ (Crawlable overview) */
+.seo-section {
+  max-width: 1440px; margin: 40px auto 0; padding: 0 20px;
+}
+.seo-inner {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); gap: 28px;
+  padding: 24px 26px; background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+}
+.seo-about h2, .seo-faq h2 {
+  margin: 0 0 10px; font-family: var(--font-serif); font-size: 1.35rem; font-weight: 400; color: var(--ink);
+}
+.seo-about p {
+  margin: 0 0 10px; font-size: 0.85rem; line-height: 1.6; color: var(--ink-muted);
+}
+.seo-about p:last-child { margin-bottom: 0; }
+.faq-item { border-bottom: 1px solid var(--border); }
+.faq-item:last-child { border-bottom: none; }
+.faq-item summary {
+  list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  padding: 10px 0; font-size: 0.86rem; font-weight: 600; color: var(--ink); cursor: pointer;
+}
+.faq-item summary::-webkit-details-marker { display: none; }
+.faq-item summary:hover { color: var(--pine); }
+.faq-item summary svg { flex-shrink: 0; color: var(--ink-soft); transition: transform 0.16s ease; }
+.faq-item[open] summary svg { transform: rotate(180deg); }
+.faq-item p { margin: 0 0 12px; font-size: 0.835rem; line-height: 1.55; color: var(--ink-muted); }
+@media (max-width: 860px) {
+  .seo-inner { grid-template-columns: 1fr; padding: 20px; gap: 20px; }
+}
+
 /* Footer */
-.site-footer { border-top: 1px solid var(--border); margin-top: 40px; padding: 20px; background: var(--bg-subtle); }
+.site-footer { border-top: 1px solid var(--border); margin-top: 28px; padding: 20px; background: var(--bg-subtle); }
 .footer-inner {
   max-width: 1440px; margin: 0 auto; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;
   font-size: 0.78rem; color: var(--ink-muted);

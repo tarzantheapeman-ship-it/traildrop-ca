@@ -239,9 +239,61 @@
       $("snapshot-note").textContent = payload.note;
     }
 
+    applyUrlParams();
     renderPromos();
     buildStaticFacets();
     render();
+  }
+
+  const BASE_TITLE = "TrailDrop CA — Canadian Backpacking & Camping Gear Deals";
+
+  function applyUrlParams() {
+    const params = new URLSearchParams(window.location.search);
+    const q = (params.get("q") || "").trim();
+    if (q) {
+      state.search = q;
+      $("search-input").value = q;
+    }
+    const cat = (params.get("category") || "").trim().toLowerCase();
+    if (cat) {
+      const match = CATEGORIES.find((c) => c.toLowerCase() === cat);
+      if (match) state.category = match;
+    }
+    const ret = (params.get("retailer") || "").trim();
+    if (ret) {
+      const known = [...new Set(state.deals.map((d) => d.retailer))];
+      for (const part of ret.split(",")) {
+        const needle = part.trim().toLowerCase();
+        const match = known.find((r) => r.toLowerCase() === needle);
+        if (match) state.retailersSelected.add(match);
+      }
+    }
+  }
+
+  function syncUrlAndTitle() {
+    const q = state.search.trim();
+    if (q) {
+      document.title = `“${q}” Deals in Canada — TrailDrop CA`;
+    } else if (state.category !== "All") {
+      document.title = `${state.category} Deals in Canada — TrailDrop CA`;
+    } else if (state.retailersSelected.size === 1) {
+      document.title = `${[...state.retailersSelected][0]} Gear Deals — TrailDrop CA`;
+    } else {
+      document.title = BASE_TITLE;
+    }
+    try {
+      const params = new URLSearchParams();
+      if (q) params.set("q", q);
+      if (state.category !== "All") params.set("category", state.category);
+      if (state.retailersSelected.size) params.set("retailer", [...state.retailersSelected].sort().join(","));
+      const qs = params.toString();
+      const next = qs ? `${window.location.pathname}?${qs}` : window.location.pathname;
+      if (next !== `${window.location.pathname}${window.location.search}`) {
+        window.history.replaceState(null, "", next);
+      }
+    } catch {
+      /* ignore in restricted contexts */
+    }
   }
 
   function renderPromos() {
@@ -497,10 +549,11 @@
     return tags.join("");
   }
 
-  function cardMediaHtml(d) {
+  function cardMediaHtml(d, eager = false) {
     const src = d.imageUrl ? safeUrl(d.imageUrl) : "#";
     if (src === "#") return gearSvg(d.category);
-    return `<img class="gear-photo" src="${esc(src)}" alt="${esc(d.brand + " " + d.title)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-fallback-cat="${esc(d.category)}" />`;
+    const loadAttrs = eager ? 'loading="eager" fetchpriority="high"' : 'loading="lazy"';
+    return `<img class="gear-photo" src="${esc(src)}" alt="${esc(d.brand + " " + d.title)}" ${loadAttrs} decoding="async" referrerpolicy="no-referrer" data-fallback-cat="${esc(d.category)}" />`;
   }
 
   function thumbHtml(d, cls) {
@@ -543,7 +596,7 @@
         const card = `
           <article class="deal-card${d.inStock ? "" : " sold-out"}">
             <div class="card-visual${hasImg ? "" : " is-fallback"}">
-              ${cardMediaHtml(d)}
+              ${cardMediaHtml(d, idx < 4)}
               <span class="${badgeCls}">-${d.discountPct}%</span>
               <div class="card-top-right">
                 <button type="button" class="save-icon-btn${saved ? " saved" : ""}" data-save="${esc(d.id)}" aria-label="${saved ? "Remove from saved" : "Save deal"}" aria-pressed="${saved}">
@@ -572,7 +625,7 @@
                 <input type="checkbox" data-compare="${esc(d.id)}" ${compared ? "checked" : ""} />
                 <span>Compare</span>
               </label>
-              <a class="deal-cta" href="${safeUrl(d.url)}" target="_blank" rel="noopener noreferrer">View at ${esc(d.retailer)} ↗</a>
+              <a class="deal-cta" href="${safeUrl(d.url)}" target="_blank" rel="noopener noreferrer sponsored">View at ${esc(d.retailer)} ↗</a>
             </div>
           </article>
         `;
@@ -618,7 +671,7 @@
               <div class="tbl-item-cell">
                 ${thumbHtml(d, "tbl-thumb")}
                 <div class="tbl-item-text">
-                  <div class="tbl-title"><a class="tbl-title-link" href="${safeUrl(d.url)}" target="_blank" rel="noopener noreferrer">${esc(d.title)}</a></div>
+                  <div class="tbl-title"><a class="tbl-title-link" href="${safeUrl(d.url)}" target="_blank" rel="noopener noreferrer sponsored">${esc(d.title)}</a></div>
                   <div class="tbl-brand">${esc(d.brand)}${d.canadianBrand ? " · CA" : ""}${d.rating ? ` · ★ ${d.rating.toFixed(1)}` : ""}${!d.inStock ? " · Sold out" : ""}</div>
                   <div class="tbl-mobile-meta">${esc(d.retailer)}${specs ? ` · ${esc(specs)}` : ""}</div>
                 </div>
@@ -634,7 +687,7 @@
             <td class="col-actions">
               <div class="tbl-actions-wrap">
                 <button type="button" class="text-link tbl-save-btn${saved ? " is-saved" : ""}" data-save="${esc(d.id)}">${saved ? "Saved" : "Save"}</button>
-                <a class="text-link tbl-open-link" href="${safeUrl(d.url)}" target="_blank" rel="noopener noreferrer">Open ↗</a>
+                <a class="text-link tbl-open-link" href="${safeUrl(d.url)}" target="_blank" rel="noopener noreferrer sponsored">Open ↗</a>
               </div>
             </td>
           </tr>
@@ -693,7 +746,7 @@
       ["Capacity / Volume", (d) => esc(d.capacity || (d.volumeL ? `${d.volumeL}L` : "—"))],
       ["Temp / Season", (d) => esc([d.tempC != null ? fmtTemp(d.tempC) : "", d.season || ""].filter(Boolean).join(" · ") || "—")],
       ["Rating", (d) => (d.rating ? `★ ${d.rating.toFixed(1)}` : "—")],
-      ["Link", (d) => `<a class="text-link" href="${safeUrl(d.url)}" target="_blank" rel="noopener noreferrer">View at ${esc(d.retailer)} ↗</a>`],
+      ["Link", (d) => `<a class="text-link" href="${safeUrl(d.url)}" target="_blank" rel="noopener noreferrer sponsored">View at ${esc(d.retailer)} ↗</a>`],
     ];
     const body = $("compare-body");
     body.innerHTML = `
@@ -736,7 +789,7 @@
                 </div>
               </div>
               <div style="display:flex;gap:8px;align-items:center;flex-shrink:0">
-                <a class="text-link" href="${safeUrl(d.url)}" target="_blank" rel="noopener noreferrer">Open ↗</a>
+                <a class="text-link" href="${safeUrl(d.url)}" target="_blank" rel="noopener noreferrer sponsored">Open ↗</a>
                 <button type="button" class="text-link" data-unsaved-modal="${esc(d.id)}">Remove</button>
               </div>
             </div>
@@ -799,6 +852,7 @@
     renderActiveChips();
     renderSummary(filtered, groups);
     renderCompareDock();
+    syncUrlAndTitle();
 
     const empty = filtered.length === 0;
     $("empty-state").classList.toggle("hidden", !empty);
