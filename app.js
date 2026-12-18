@@ -4,18 +4,18 @@
   const STORAGE_SAVED = "traildrop_ca_saved_v1";
 
   // Note: Google AdMob is for native mobile apps only; websites use Google AdSense.
-  // The site-wide AdSense verification / Auto ads script is loaded in <head>.
-  // Once AdSense approves the site and you create manual display units, paste their
-  // numeric data-ad-slot IDs below and flip enabled to true.
+  // The site-wide AdSense script is loaded in <head>. Manual responsive display units
+  // reuse the verified slot ID below across top, in-feed, and bottom placements.
   const AD_CONFIG = {
-    enabled: false,
+    enabled: true,
     previewPlaceholders: false,
     clientId: "ca-pub-7504928624643329",
     inFeedInterval: 12,
+    maxInFeedAds: 5,
     slots: {
-      top: "REPLACE_TOP_SLOT",
-      inFeed: "REPLACE_INFEED_SLOT",
-      bottom: "REPLACE_BOTTOM_SLOT",
+      top: "7489293849",
+      inFeed: "7489293849",
+      bottom: "7489293849",
     },
   };
 
@@ -523,6 +523,8 @@
   function renderCards(list, compareMeta) {
     const grid = $("deals-grid");
     const step = Math.max(4, Number(AD_CONFIG.inFeedInterval) || 12);
+    const maxInFeed = Math.max(0, Number(AD_CONFIG.maxInFeedAds ?? 5));
+    let inFeedCount = 0;
     grid.innerHTML = list
       .map((d, idx) => {
         const cm = compareMeta.get(d.id);
@@ -572,9 +574,12 @@
             </div>
           </article>
         `;
-        if ((idx + 1) % step === 0 && idx + 1 < list.length) {
-          const adInner = adSlotHtml("inFeed", "In-Feed Banner", "Responsive full-width", "fluid");
-          if (adInner) return `${card}<div class="ad-slot-wrap ad-infeed" aria-label="Advertisement">${adInner}</div>`;
+        if (inFeedCount < maxInFeed && (idx + 1) % step === 0 && idx + 1 < list.length) {
+          const adInner = adSlotHtml("inFeed", "In-Feed Banner", "Responsive full-width", "auto");
+          if (adInner) {
+            inFeedCount += 1;
+            return `${card}<div class="ad-slot-wrap ad-infeed" aria-label="Advertisement">${adInner}</div>`;
+          }
         }
         return card;
       })
