@@ -5,7 +5,7 @@
 
   // Note: Google AdMob is for native mobile apps only; websites use Google AdSense.
   // The site-wide AdSense script is loaded in <head>. Manual responsive display units
-  // reuse the verified slot ID below across top, in-feed, and bottom placements.
+  // below use horizontal banner formatting across top, in-feed, and bottom placements.
   const AD_CONFIG = {
     enabled: true,
     previewPlaceholders: false,
@@ -14,7 +14,7 @@
     maxInFeedAds: 5,
     slots: {
       top: "7489293849",
-      inFeed: "7489293849",
+      inFeed: "2416930567",
       bottom: "7489293849",
     },
   };
@@ -44,7 +44,7 @@
     document.head.appendChild(s);
   }
 
-  function adSlotHtml(slotKey, label, sizeHint, format = "auto") {
+  function adSlotHtml(slotKey, label, sizeHint, format = "horizontal") {
     if (isLiveAdConfig(slotKey)) {
       return `<ins class="adsbygoogle" style="display:block" data-ad-client="${esc(AD_CONFIG.clientId)}" data-ad-slot="${esc(AD_CONFIG.slots[slotKey])}" data-ad-format="${esc(format)}" data-full-width-responsive="true"></ins>`;
     }
@@ -575,7 +575,7 @@
           </article>
         `;
         if (inFeedCount < maxInFeed && (idx + 1) % step === 0 && idx + 1 < list.length) {
-          const adInner = adSlotHtml("inFeed", "In-Feed Banner", "Responsive full-width", "auto");
+          const adInner = adSlotHtml("inFeed", "In-Feed Banner", "Responsive full-width", "horizontal");
           if (adInner) {
             inFeedCount += 1;
             return `${card}<div class="ad-slot-wrap ad-infeed" aria-label="Advertisement">${adInner}</div>`;
