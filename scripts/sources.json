@@ -10,6 +10,7 @@
     "SAIL",
     "Hillsound",
     "Adotec",
+    "Adotec Gear",
     "Durston",
     "Durston Gear",
     "Kuma",
@@ -116,6 +117,16 @@
       "finalSale": false,
       "maxPages": 3,
       "affiliateParams": {}
+    },
+    {
+      "retailer": "Adotec Gear",
+      "baseUrl": "https://adotecgear.com",
+      "collection": "all",
+      "currency": "USD",
+      "dealType": "Sale",
+      "finalSale": false,
+      "maxPages": 2,
+      "affiliateParams": {}
     }
   ],
   "plpCatalogSources": [
@@ -193,6 +204,17 @@
       "maxPages": 3
     }
   ],
+  "squarespaceSources": [
+    {
+      "retailer": "Northern Ultralight",
+      "baseUrl": "https://www.northernultralight.com",
+      "path": "/store",
+      "currency": "CAD",
+      "dealType": "Sale",
+      "finalSale": false,
+      "excludeKeywords": ["gift card", "sticker"]
+    }
+  ],
   "affiliateTemplates": {
     "MEC": "",
     "The Last Hunt": "",
@@ -206,9 +228,13 @@
     "Durston Gear": "",
     "Mount Trail": "",
     "Canadian Outdoor Equipment": "",
-    "Bass Pro Shops": ""
+    "Bass Pro Shops": "",
+    "Adotec Gear": "",
+    "Northern Ultralight": "",
+    "Atlas Outdoors": ""
   },
   "manualCsvSources": [
+    "Atlas Outdoors (Wix + embedded Ecwid store — import via affiliate CSV or snapshot update)",
     "Canadian Tire (JS-rendered/Akamai — import via affiliate CSV)",
     "Mountain Warehouse CA (client-side rendered — import via affiliate CSV)",
     "Arc'teryx Canada (HTTP 406 on direct fetch — import via affiliate CSV)",

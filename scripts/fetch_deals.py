@@ -3,9 +3,10 @@
 TrailDrop CA — Deal feed updater.
 
 Refreshes data/deals.json from:
-  1. Public Shopify collection/catalog JSON endpoints (e.g. Geartrade, SAIL, Durston Gear, Mount Trail)
+  1. Public Shopify collection/catalog JSON endpoints (e.g. Geartrade, SAIL, Durston Gear, Mount Trail, Adotec Gear)
   2. Server-rendered Next.js PLP catalog pages (Altitude Sports, The Last Hunt)
-  3. Affiliate network CSV feeds (AvantLink CA, Impact, Rakuten, CJ) via --csv
+  3. Public Squarespace store JSON endpoints via ?format=json (e.g. Northern Ultralight)
+  4. Affiliate network CSV feeds (AvantLink CA, Impact, Rakuten, CJ) via --csv
 
 Uses Python 3 standard library only (no third-party packages required).
 Respects HTTP errors cleanly and never attempts to bypass anti-bot protections.
@@ -32,11 +33,12 @@ DEFAULT_OUTPUT = ROOT / "data" / "deals.json"
 USER_AGENT = "TrailDropCA/1.0 (+https://traildrop.ca; deal-aggregator)"
 
 CATEGORY_RULES: list[tuple[str, tuple[str, ...]]] = [
+    ("Accessories & Lighting", ("wallet", "massage roller", "smartphone holder", "phone holder", "bellows", "bidet", "funnel", "bear locker", "bear bag", "stuff sack")),
     ("Tents & Shelters", ("tent", "tarp", "bivy", "bivvy", "footprint", "shelter", "hammock", "stake", "guyline")),
     ("Sleeping Pads", ("sleeping pad", "sleeping mat", "camping mat", "air mattress", "airbed", "camping cot", "camp cot", "folding cot", "foam mat", "sit mat", "tensor", "neoair", "switchback", "zoom ul", "pillow")),
     ("Sleeping Bags & Quilts", ("sleeping bag", "quilt", "mummy bag", "bag liner", "revelation", "enigma", "disco", "solar eco", "solar ultra")),
-    ("Backpacks", ("backpack", "daypack", "pack ", "rucksack", "fastpack", "waist pack", "hip pack", "talon", "atmos", "aether", "amber", "kyte", "miko")),
-    ("Camp Kitchen", ("stove", "pot", "kettle", "cook set", "cookware", "spork", "cutlery", "bottle", "reservoir", "filter", "hydration", "mug", "cup")),
+    ("Backpacks", ("backpack", "daypack", "pack ", "rucksack", "fastpack", "waist pack", "hip pack", "talon", "atmos", "aether", "amber", "kyte", "miko", "sundown", "dreamline")),
+    ("Camp Kitchen", ("stove", "pot", "kettle", "cook set", "cookware", "dutch oven", "spork", "cutlery", "bottle", "reservoir", "filter", "hydration", "mug", "cup")),
     ("Footwear", ("boot", "trail run", "hiking shoe", "trail shoe", "running shoe", "approach shoe", "hiker", "sandal", "gtx", "moab", "challenger", "timp", "norvan", "aequilibrium")),
     ("Apparel & Rain Gear", ("jacket", "hoody", "hoodie", "rain pant", "pant", "fleece", "merino", "base layer", "tee", "shirt", "vest", "parka", "anorak", "toque", "beanie", "glove", "mitten")),
 ]
@@ -320,6 +322,125 @@ def fetch_plp_source(src: dict[str, Any], cfg: dict[str, Any]) -> list[dict[str,
     return deals
 
 
+def fetch_squarespace_source(src: dict[str, Any], cfg: dict[str, Any]) -> list[dict[str, Any]]:
+    """
+    Parse public Squarespace store JSON endpoints (e.g. /store?format=json).
+    Requires variant-level onSale=True because Squarespace retains stale salePriceMoney
+    values from previous promotions on regular-priced items.
+    """
+    deals: list[dict[str, Any]] = []
+    retailer = src["retailer"]
+    base = src["baseUrl"].rstrip("/")
+    path = src.get("path") or "/store"
+    min_disc = int(cfg.get("minDiscountPct", 10))
+    currency = (src.get("currency") or "CAD").upper()
+    fx_rates = cfg.get("fxRates") or {"CAD": 1.0, "USD": 1.40}
+    fx_mult = float(fx_rates.get(currency, 1.0))
+    exclude_kw = [k.lower() for k in (src.get("excludeKeywords") or [])]
+    ca_brands = {b.lower() for b in cfg.get("canadianBrands", [])}
+    templates = cfg.get("affiliateTemplates", {})
+
+    sep = "&" if "?" in path else "?"
+    endpoint = f"{base}{path}{sep}format=json"
+    try:
+        payload = fetch_json(endpoint, timeout=20)
+    except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as exc:
+        print(f"[warn] {retailer} ({path}): {exc}", file=sys.stderr)
+        return deals
+
+    def parse_money(var: dict[str, Any], money_key: str, cents_key: str) -> float:
+        money = var.get(money_key)
+        if isinstance(money, dict) and money.get("value") not in (None, ""):
+            return float(money["value"])
+        raw = var.get(cents_key)
+        if raw not in (None, ""):
+            return float(raw) / 100.0
+        return 0.0
+
+    for item in payload.get("items") or []:
+        raw_title = htmllib.unescape(item.get("title") or "")
+        title = re.sub(r"\s+", " ", raw_title).strip()
+        if not title:
+            continue
+        cats = " ".join(item.get("categories") or [])
+        tags = " ".join(item.get("tags") or [])
+        brand = (src.get("brand") or retailer).strip()
+        blob = f"{brand} {title} {cats} {tags}"
+        if exclude_kw and any(kw in blob.lower() for kw in exclude_kw):
+            continue
+
+        variants = item.get("variants") or []
+        best_var = None
+        best_disc = 0
+        any_sale_stock = False
+        for var in variants:
+            if var.get("onSale") is not True:
+                continue
+            in_stock = bool(var.get("unlimited")) or int(var.get("qtyInStock") or 0) > 0
+            if in_stock:
+                any_sale_stock = True
+            try:
+                reg = parse_money(var, "priceMoney", "price") * fx_mult
+                sale = parse_money(var, "salePriceMoney", "salePrice") * fx_mult
+            except (ValueError, TypeError):
+                continue
+            if reg > sale > 0:
+                disc = round((1 - sale / reg) * 100)
+                if disc >= min_disc and (best_var is None or disc > best_disc or (disc == best_disc and in_stock)):
+                    best_var = (sale, reg, disc)
+                    best_disc = disc
+
+        if not best_var:
+            continue
+
+        sale, reg, disc = best_var
+        image_url = None
+        for sub in item.get("items") or []:
+            cand = (sub.get("assetUrl") or "").strip()
+            if "images.squarespace-cdn.com" in cand:
+                image_url = cand
+                break
+        if not image_url:
+            top_img = (item.get("assetUrl") or "").strip()
+            if "images.squarespace-cdn.com" in top_img:
+                image_url = top_img
+        if image_url and "?" not in image_url:
+            image_url = f"{image_url}?format=750w"
+
+        full_url = (item.get("fullUrl") or path).strip()
+        product_url = full_url if full_url.startswith("http") else f"{base}{full_url}"
+        temp_c = extract_temp_c(title)
+
+        deals.append({
+            "id": slugify(f"{retailer}-{brand}-{title}"),
+            "brand": brand,
+            "title": title,
+            "category": classify_category(blob),
+            "retailer": retailer,
+            "salePrice": round(sale, 2),
+            "regularPrice": round(reg, 2),
+            "discountPct": disc,
+            "dealType": "Past Season" if "discontinued" in blob.lower() or "past season" in blob.lower() else src.get("dealType", "Sale"),
+            "inStock": any_sale_stock,
+            "finalSale": bool(src.get("finalSale", False)),
+            "canadianBrand": brand.lower() in ca_brands,
+            "ultralight": is_ultralight(blob),
+            "gender": extract_gender(blob),
+            "capacity": extract_capacity(title),
+            "volumeL": extract_volume(title),
+            "tempC": temp_c,
+            "season": "All-Season" if "all-season" in blob.lower() else ("Winter" if (temp_c if temp_c is not None else 99) <= -10 else None),
+            "rating": None,
+            "color": None,
+            "compareGroup": None,
+            "imageUrl": image_url,
+            "url": apply_affiliate(product_url, retailer, templates, src.get("affiliateParams")),
+        })
+
+    print(f"[ok] {retailer} ({path}): fetched {len(deals)} discounted items")
+    return deals
+
+
 def import_affiliate_csv(csv_path: Path, cfg: dict[str, Any]) -> list[dict[str, Any]]:
     """
     Imports rows from standard affiliate CSV exports.
@@ -421,6 +542,7 @@ def main() -> int:
     parser.add_argument("--keep-existing", action="store_true", help="Keep existing deals when merging new feeds")
     parser.add_argument("--skip-shopify", action="store_true", help="Skip live Shopify JSON requests")
     parser.add_argument("--skip-plp", action="store_true", help="Skip live Next.js PLP catalog requests")
+    parser.add_argument("--skip-squarespace", action="store_true", help="Skip live Squarespace store JSON requests")
     args = parser.parse_args()
 
     cfg = json.loads(args.config.read_text(encoding="utf-8"))
@@ -445,6 +567,11 @@ def main() -> int:
     if not args.skip_plp:
         for src in cfg.get("plpCatalogSources", []):
             for d in fetch_plp_source(src, cfg):
+                merge_deal(d)
+
+    if not args.skip_squarespace:
+        for src in cfg.get("squarespaceSources", []):
+            for d in fetch_squarespace_source(src, cfg):
                 merge_deal(d)
 
     for csv_path in args.csv:
