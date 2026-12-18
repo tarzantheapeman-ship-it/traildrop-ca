@@ -6,7 +6,9 @@ Refreshes data/deals.json from:
   1. Public Shopify collection/catalog JSON endpoints (e.g. Geartrade, SAIL, Durston Gear, Mount Trail, Adotec Gear)
   2. Server-rendered Next.js PLP catalog pages (Altitude Sports, The Last Hunt)
   3. Public Squarespace store JSON endpoints via ?format=json (e.g. Northern Ultralight)
-  4. Affiliate network CSV feeds (AvantLink CA, Impact, Rakuten, CJ) via --csv
+  4. Public WooCommerce Store API v1 endpoints (e.g. Boreal Ventures)
+  5. Server-rendered nopCommerce category pages (e.g. Adventure Gear Canada)
+  6. Affiliate network CSV feeds (AvantLink CA, Impact, Rakuten, CJ) via --csv
 
 Uses Python 3 standard library only (no third-party packages required).
 Respects HTTP errors cleanly and never attempts to bypass anti-bot protections.
@@ -33,9 +35,9 @@ DEFAULT_OUTPUT = ROOT / "data" / "deals.json"
 USER_AGENT = "TrailDropCA/1.0 (+https://traildrop.ca; deal-aggregator)"
 
 CATEGORY_RULES: list[tuple[str, tuple[str, ...]]] = [
-    ("Accessories & Lighting", ("wallet", "massage roller", "smartphone holder", "phone holder", "bellows", "bidet", "funnel", "bear locker", "bear bag", "stuff sack")),
+    ("Accessories & Lighting", ("wallet", "massage roller", "smartphone holder", "phone holder", "bellows", "bidet", "funnel", "bear locker", "bear bag", "stuff sack", "dry sack", "drybag", "compression bag", "boot lace", "battery charger", "lampshade", "binocular", "sharpener", "fire steel", "ferro rod", "grangers", "gear cleaner", "leather conditioner", "performance wash", "repel", "repair kit")),
     ("Tents & Shelters", ("tent", "tarp", "bivy", "bivvy", "footprint", "shelter", "hammock", "stake", "guyline")),
-    ("Sleeping Pads", ("sleeping pad", "sleeping mat", "camping mat", "air mattress", "airbed", "camping cot", "camp cot", "folding cot", "foam mat", "sit mat", "tensor", "neoair", "switchback", "zoom ul", "pillow")),
+    ("Sleeping Pads", ("sleeping pad", "sleeping mat", "camping mat", "air mattress", "airbed", "camping cot", "camp cot", "folding cot", "foam mat", "sit mat", "litemat", "tensor", "neoair", "switchback", "zoom ul", "pillow")),
     ("Sleeping Bags & Quilts", ("sleeping bag", "quilt", "mummy bag", "bag liner", "revelation", "enigma", "disco", "solar eco", "solar ultra")),
     ("Backpacks", ("backpack", "daypack", "pack ", "rucksack", "fastpack", "waist pack", "hip pack", "talon", "atmos", "aether", "amber", "kyte", "miko", "sundown", "dreamline")),
     ("Camp Kitchen", ("stove", "pot", "kettle", "cook set", "cookware", "dutch oven", "spork", "cutlery", "bottle", "reservoir", "filter", "hydration", "mug", "cup")),
@@ -441,6 +443,263 @@ def fetch_squarespace_source(src: dict[str, Any], cfg: dict[str, Any]) -> list[d
     return deals
 
 
+def fetch_woocommerce_source(src: dict[str, Any], cfg: dict[str, Any]) -> list[dict[str, Any]]:
+    """
+    Parse public WooCommerce Store API v1 endpoints (/wp-json/wc/store/v1/products?on_sale=true).
+    """
+    deals: list[dict[str, Any]] = []
+    retailer = src["retailer"]
+    base = src["baseUrl"].rstrip("/")
+    max_pages = int(src.get("maxPages", 4))
+    min_disc = int(cfg.get("minDiscountPct", 10))
+    currency = (src.get("currency") or "CAD").upper()
+    fx_rates = cfg.get("fxRates") or {"CAD": 1.0, "USD": 1.40}
+    fx_mult = float(fx_rates.get(currency, 1.0))
+    exclude_kw = [k.lower() for k in (src.get("excludeKeywords") or [])]
+    known_brands = sorted(src.get("knownBrands") or [], key=len, reverse=True)
+    ca_brands = {b.lower() for b in cfg.get("canadianBrands", [])}
+    templates = cfg.get("affiliateTemplates", {})
+
+    for page in range(1, max_pages + 1):
+        endpoint = f"{base}/wp-json/wc/store/v1/products?on_sale=true&per_page=100&page={page}"
+        req = urllib.request.Request(endpoint, headers={"User-Agent": USER_AGENT, "Accept": "application/json"})
+        try:
+            with urllib.request.urlopen(req, timeout=20) as resp:
+                total_pages = int(resp.headers.get("X-WP-TotalPages") or resp.headers.get("x-wp-totalpages") or page)
+                items = json.loads(resp.read().decode("utf-8"))
+        except (urllib.error.URLError, TimeoutError, json.JSONDecodeError, ValueError) as exc:
+            print(f"[warn] {retailer} (wc) page {page}: {exc}", file=sys.stderr)
+            break
+
+        if not isinstance(items, list) or not items:
+            break
+
+        for item in items:
+            if item.get("on_sale") is not True:
+                continue
+            prices = item.get("prices") or {}
+            try:
+                minor = int(prices.get("currency_minor_unit", 2))
+                div = float(10 ** minor)
+                sale = float(prices.get("sale_price") or prices.get("price") or 0) / div * fx_mult
+                reg = float(prices.get("regular_price") or 0) / div * fx_mult
+            except (ValueError, TypeError):
+                continue
+            if not (reg > sale > 0):
+                continue
+            disc = round((1 - sale / reg) * 100)
+            if disc < min_disc:
+                continue
+
+            raw_name = htmllib.unescape(item.get("name") or "")
+            raw_name = re.sub(r"\s+", " ", raw_name).strip()
+            if not raw_name:
+                continue
+            cats = [htmllib.unescape(c.get("name") or "") for c in (item.get("categories") or [])]
+            tags = [htmllib.unescape(t.get("name") or "") for t in (item.get("tags") or [])]
+            check_blob = f"{raw_name} {' '.join(cats)} {' '.join(tags)}".lower()
+            if exclude_kw and any(kw in check_blob for kw in exclude_kw):
+                continue
+
+            is_clearance = "clearance" in check_blob
+            title = re.sub(r",?\s*\(?(?:CLEARANCE|SPECIAL!?|NEW!?)\)?\s*$", "", raw_name, flags=re.I).strip()
+            title = re.sub(r"\s+", " ", title).strip(" ,-") or raw_name
+
+            brand = ""
+            wc_brands = item.get("brands") or []
+            if wc_brands and wc_brands[0].get("name"):
+                brand = htmllib.unescape(wc_brands[0]["name"]).strip()
+            if not brand:
+                low_title = title.lower()
+                low_cats = [c.lower() for c in cats]
+                for kb in known_brands:
+                    kbl = kb.lower()
+                    if low_title.startswith(kbl) or any(kbl in lc for lc in low_cats):
+                        brand = kb
+                        break
+            if not brand:
+                brand = retailer
+
+            if brand.lower() in ("mora",):
+                brand = "Morakniv"
+            elif brand.lower() == "condor tool and knife":
+                brand = "Condor"
+
+            images = item.get("images") or []
+            image_url = ((images[0].get("src") or images[0].get("thumbnail") or "").strip()) if images else None
+            permalink = (item.get("permalink") or base).strip()
+            blob = f"{brand} {title} {' '.join(cats)}"
+            temp_c = extract_temp_c(title)
+
+            deals.append({
+                "id": slugify(f"{retailer}-{brand}-{title}"),
+                "brand": brand,
+                "title": title,
+                "category": classify_category(blob),
+                "retailer": retailer,
+                "salePrice": round(sale, 2),
+                "regularPrice": round(reg, 2),
+                "discountPct": disc,
+                "dealType": "Clearance" if is_clearance else src.get("dealType", "Sale"),
+                "inStock": bool(item.get("is_in_stock", True)),
+                "finalSale": bool(src.get("finalSale", False)),
+                "canadianBrand": brand.lower() in ca_brands,
+                "ultralight": is_ultralight(blob),
+                "gender": extract_gender(blob),
+                "capacity": extract_capacity(title),
+                "volumeL": extract_volume(title),
+                "tempC": temp_c,
+                "season": "All-Season" if "all-season" in blob.lower() else ("Winter" if (temp_c if temp_c is not None else 99) <= -10 else None),
+                "rating": None,
+                "color": None,
+                "compareGroup": None,
+                "imageUrl": image_url or None,
+                "url": apply_affiliate(permalink, retailer, templates, src.get("affiliateParams")),
+            })
+
+        if page >= total_pages:
+            break
+
+    print(f"[ok] {retailer} (wc): fetched {len(deals)} discounted items")
+    return deals
+
+
+def fetch_nopcommerce_source(src: dict[str, Any], cfg: dict[str, Any]) -> list[dict[str, Any]]:
+    """
+    Parse server-rendered nopCommerce category pages (.item-box cards with both
+    .old-price and .actual-price). Used for Adventure Gear Canada.
+    """
+    deals: list[dict[str, Any]] = []
+    retailer = src["retailer"]
+    base = src["baseUrl"].rstrip("/")
+    path = src["path"]
+    max_pages = int(src.get("maxPages", 4))
+    min_disc = int(cfg.get("minDiscountPct", 10))
+    currency = (src.get("currency") or "CAD").upper()
+    fx_rates = cfg.get("fxRates") or {"CAD": 1.0, "USD": 1.40}
+    fx_mult = float(fx_rates.get(currency, 1.0))
+    exclude_kw = [k.lower() for k in (src.get("excludeKeywords") or [])]
+    ca_brands = {b.lower() for b in cfg.get("canadianBrands", [])}
+    templates = cfg.get("affiliateTemplates", {})
+    seen_hrefs: set[str] = set()
+
+    def parse_price(raw_html: str) -> float:
+        txt = htmllib.unescape(re.sub(r"<[^>]+>", "", raw_html))
+        m = re.search(r"([\d,]+\.\d{2})", txt)
+        return float(m.group(1).replace(",", "")) if m else 0.0
+
+    for page in range(1, max_pages + 1):
+        sep = "&" if "?" in path else "?"
+        endpoint = f"{base}{path}" if page == 1 else f"{base}{path}{sep}pagenumber={page}"
+        try:
+            raw_html = fetch_text(endpoint, timeout=20)
+        except (urllib.error.URLError, TimeoutError) as exc:
+            print(f"[warn] {retailer} ({path}) page {page}: {exc}", file=sys.stderr)
+            break
+
+        page_nums = [int(x) for x in re.findall(r'data-page="(\d+)"', raw_html)]
+        last_page = max(page_nums) if page_nums else 1
+        boxes = re.split(r'<div[^>]+class="[^"]*item-box[^"]*"[^>]*>', raw_html)[1:]
+        if not boxes:
+            break
+
+        for box in boxes:
+            cut = re.search(r'class="[^"]*(?:pager|footer)[^"]*"', box)
+            if cut:
+                box = box[:cut.start()]
+            old_m = re.search(r'class="[^"]*old-price[^"]*"[^>]*>(.*?)</span>', box, re.S)
+            act_m = re.search(r'class="[^"]*actual-price[^"]*"[^>]*>(.*?)</span>', box, re.S)
+            if not old_m or not act_m:
+                continue
+            reg = parse_price(old_m.group(1)) * fx_mult
+            sale = parse_price(act_m.group(1)) * fx_mult
+            if not (reg > sale > 0):
+                continue
+            disc = round((1 - sale / reg) * 100)
+            if disc < min_disc:
+                continue
+
+            t_m = re.search(r'<h2[^>]*class="[^"]*product-title[^"]*"[^>]*>\s*<a[^>]+href="([^"]+)"[^>]*>(.*?)</a>', box, re.S)
+            if not t_m:
+                continue
+            href = t_m.group(1).strip()
+            if href in seen_hrefs:
+                continue
+            seen_hrefs.add(href)
+
+            raw_title = htmllib.unescape(re.sub(r"<[^>]+>", "", t_m.group(2)))
+            raw_title = re.sub(r"\s+", " ", raw_title).strip()
+            if not raw_title:
+                continue
+
+            is_clearance = bool(re.match(r"^(?:clearance|close\s*out|blowout)\b", raw_title, re.I))
+            is_past = bool(re.match(r"^(?:discontinued|prior\s*season)\b", raw_title, re.I))
+            cleaned = re.sub(
+                r"^(?:clearance|close\s*out|blowout|discontinued|prior\s*season|sale)\s*(?:[:\-–|]\s*|\s+)",
+                "",
+                raw_title,
+                flags=re.I,
+            ).strip()
+
+            brand = retailer
+            title = cleaned
+            pipe_m = re.search(r"\s*\|\s*([^|]+)$", cleaned)
+            by_m = re.search(r"\s+by\s+([A-Z0-9][^|]{1,40})$", cleaned)
+            if pipe_m and len(pipe_m.group(1).strip()) <= 35:
+                brand = re.sub(r"[®™]", "", pipe_m.group(1)).strip()
+                title = cleaned[:pipe_m.start()].strip()
+            elif by_m:
+                brand = re.sub(r"[®™]", "", by_m.group(1)).strip()
+                title = cleaned[:by_m.start()].strip()
+
+            blob = f"{brand} {title} {path.replace('/', ' ').replace('-', ' ')}"
+            if exclude_kw and any(kw in blob.lower() for kw in exclude_kw):
+                continue
+
+            img_m = re.search(r'data-lazyloadsrc="([^"]+)"', box)
+            image_url = htmllib.unescape(img_m.group(1)).strip() if img_m else None
+            if not image_url:
+                src_m = re.search(r'<img[^>]+src="(https?://[^"]+)"', box)
+                image_url = htmllib.unescape(src_m.group(1)).strip() if src_m else None
+
+            box_low = box.lower()
+            in_stock = not any(tok in box_low for tok in ("out of stock", "out-of-stock", "sold out"))
+            product_url = href if href.startswith("http") else f"{base}{href}"
+            temp_c = extract_temp_c(title)
+
+            deals.append({
+                "id": slugify(f"{retailer}-{brand}-{title}"),
+                "brand": brand,
+                "title": title,
+                "category": classify_category(blob),
+                "retailer": retailer,
+                "salePrice": round(sale, 2),
+                "regularPrice": round(reg, 2),
+                "discountPct": disc,
+                "dealType": "Clearance" if is_clearance else ("Past Season" if is_past else src.get("dealType", "Sale")),
+                "inStock": in_stock,
+                "finalSale": bool(src.get("finalSale", False)),
+                "canadianBrand": brand.lower() in ca_brands,
+                "ultralight": is_ultralight(blob),
+                "gender": extract_gender(blob),
+                "capacity": extract_capacity(title),
+                "volumeL": extract_volume(title),
+                "tempC": temp_c,
+                "season": "All-Season" if "all-season" in blob.lower() else ("Winter" if (temp_c if temp_c is not None else 99) <= -10 else None),
+                "rating": None,
+                "color": None,
+                "compareGroup": None,
+                "imageUrl": image_url or None,
+                "url": apply_affiliate(product_url, retailer, templates, src.get("affiliateParams")),
+            })
+
+        if page >= last_page:
+            break
+
+    print(f"[ok] {retailer} ({path}): fetched {len(deals)} discounted items")
+    return deals
+
+
 def import_affiliate_csv(csv_path: Path, cfg: dict[str, Any]) -> list[dict[str, Any]]:
     """
     Imports rows from standard affiliate CSV exports.
@@ -543,6 +802,8 @@ def main() -> int:
     parser.add_argument("--skip-shopify", action="store_true", help="Skip live Shopify JSON requests")
     parser.add_argument("--skip-plp", action="store_true", help="Skip live Next.js PLP catalog requests")
     parser.add_argument("--skip-squarespace", action="store_true", help="Skip live Squarespace store JSON requests")
+    parser.add_argument("--skip-woocommerce", action="store_true", help="Skip live WooCommerce Store API requests")
+    parser.add_argument("--skip-nopcommerce", action="store_true", help="Skip live nopCommerce catalog requests")
     args = parser.parse_args()
 
     cfg = json.loads(args.config.read_text(encoding="utf-8"))
@@ -572,6 +833,16 @@ def main() -> int:
     if not args.skip_squarespace:
         for src in cfg.get("squarespaceSources", []):
             for d in fetch_squarespace_source(src, cfg):
+                merge_deal(d)
+
+    if not args.skip_woocommerce:
+        for src in cfg.get("woocommerceSources", []):
+            for d in fetch_woocommerce_source(src, cfg):
+                merge_deal(d)
+
+    if not args.skip_nopcommerce:
+        for src in cfg.get("nopcommerceSources", []):
+            for d in fetch_nopcommerce_source(src, cfg):
                 merge_deal(d)
 
     for csv_path in args.csv:

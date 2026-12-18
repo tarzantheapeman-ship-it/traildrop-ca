@@ -7,8 +7,8 @@ A Canadian backpacking gear deal aggregator with multi-facet filtering, sorting,
 - `index.html` — Responsive storefront & filter interface (Vanilla HTML/CSS/JS, zero build step)
 - `styles.css` — Bespoke alpine/stone/spruce stylesheet (mobile drawer, card grid with product photos, compact table, compare modal)
 - `app.js` — Client-side search, faceted filtering, cross-store matching, sorting, and watchlist (`localStorage`)
-- `data/deals.json` — Normalized CAD deal catalog + retailer metadata across Geartrade, SAIL, Altitude Sports, The Last Hunt, Bass Pro Shops, Mountain Warehouse, MEC, Canadian Tire, Arc'teryx, SportChek, Adotec Gear, Northern Ultralight, and Atlas Outdoors (plus metadata for monitored stores Durston Gear, Mount Trail, and Canadian Outdoor Equipment)
-- `scripts/fetch_deals.py` — Zero-dependency Python 3 updater that fetches public Shopify `/collections/<handle>/products.json` and `/products.json` endpoints (with optional USD→CAD conversion via `fxRates`), server-rendered Next.js PLP catalog pages (Altitude Sports, The Last Hunt), public Squarespace `?format=json` stores (Northern Ultralight), and/or merges affiliate CSV feeds (AvantLink CA, Impact, Rakuten, CJ) via `--csv`
+- `data/deals.json` — Normalized CAD deal catalog + retailer metadata across 18 Canadian retailers (SAIL, Geartrade, Altitude Sports, The Last Hunt, Bass Pro Shops, Mountain Warehouse, MEC, Canadian Tire, Arc'teryx, SportChek, Adotec Gear, Northern Ultralight, Atlas Outdoors, Adventure Gear Canada, and Boreal Ventures, plus metadata for monitored stores Durston Gear, Mount Trail, and Canadian Outdoor Equipment)
+- `scripts/fetch_deals.py` — Zero-dependency Python 3 updater that fetches public Shopify `/collections/<handle>/products.json` and `/products.json` endpoints (with optional USD→CAD conversion via `fxRates`), server-rendered Next.js PLP catalog pages (Altitude Sports, The Last Hunt), public Squarespace `?format=json` stores (Northern Ultralight), public WooCommerce Store API v1 endpoints (Boreal Ventures), server-rendered nopCommerce category pages (Adventure Gear Canada), and/or merges affiliate CSV feeds (AvantLink CA, Impact, Rakuten, CJ) via `--csv`
 - `scripts/sources.json` — Retailer feed URLs, FX rates, Canadian brand list, and affiliate link templates
 
 ## Run Locally
@@ -21,7 +21,7 @@ python3 -m http.server 8080
 
 ## Refresh Deals
 
-Fetch live automated feeds — Geartrade, SAIL, Durston Gear, Mount Trail, Adotec Gear (Shopify), Altitude Sports and The Last Hunt (PLP), and Northern Ultralight (Squarespace) — merging into existing deals:
+Fetch live automated feeds — Geartrade, SAIL, Durston Gear, Mount Trail, Adotec Gear (Shopify), Altitude Sports and The Last Hunt (PLP), Northern Ultralight (Squarespace), Boreal Ventures (WooCommerce), and Adventure Gear Canada (nopCommerce) — merging into existing deals:
 
 ```bash
 python3 scripts/fetch_deals.py --keep-existing
@@ -30,7 +30,7 @@ python3 scripts/fetch_deals.py --keep-existing
 Import an affiliate network CSV export (e.g. for Atlas Outdoors, Bass Pro Shops, Canadian Tire, Mountain Warehouse, Arc'teryx, MEC, SportChek, or Canadian Outdoor Equipment):
 
 ```bash
-python3 scripts/fetch_deals.py --skip-shopify --skip-plp --skip-squarespace --keep-existing --csv avantlink-mec.csv
+python3 scripts/fetch_deals.py --skip-shopify --skip-plp --skip-squarespace --skip-woocommerce --skip-nopcommerce --keep-existing --csv avantlink-mec.csv
 ```
 
 To automate monetization, fill in `affiliateTemplates` in `scripts/sources.json` using `{url}` as the destination placeholder, then re-run `fetch_deals.py` on a schedule (e.g. a GitHub Action or Cloud Scheduler job).

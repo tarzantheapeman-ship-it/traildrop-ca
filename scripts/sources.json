@@ -23,7 +23,9 @@
     "Mount Trail",
     "Canadian Tire",
     "Woods",
-    "Outbound"
+    "Outbound",
+    "Hotcore",
+    "Happy Yak"
   ],
   "shopifyCollections": [
     {
@@ -215,6 +217,39 @@
       "excludeKeywords": ["gift card", "sticker"]
     }
   ],
+  "woocommerceSources": [
+    {
+      "retailer": "Boreal Ventures",
+      "baseUrl": "https://borealventures.com",
+      "currency": "CAD",
+      "dealType": "Sale",
+      "finalSale": false,
+      "maxPages": 4,
+      "knownBrands": [
+        "Morakniv", "Mora", "Fenix", "Condor Tool and Knife", "Condor", "UCO", "UST",
+        "Firebox", "Kershaw", "Camillus", "Happy Yak", "Aquamira", "Tasco", "Minox",
+        "Vanguard", "Tenergy", "Mountain Coffee Co.", "Quickstove", "Atwood Rope",
+        "Boreal", "Backpackers Pantry", "ESEE", "Victorinox", "Silky", "Bahco",
+        "Sawyer", "Nalgene", "TOAKS", "SOTO", "MSR", "Opinel", "Hultafors"
+      ],
+      "excludeKeywords": [
+        "mechanics gloves", "traffic wand", "diving flashlight", "lens wipes",
+        "swarovski crystal", "gift card", "bike mount"
+      ]
+    }
+  ],
+  "nopcommerceSources": [
+    { "retailer": "Adventure Gear Canada", "baseUrl": "https://www.adventuregear.ca", "path": "/tents-tarps-shelters", "dealType": "Sale", "finalSale": false, "maxPages": 5 },
+    { "retailer": "Adventure Gear Canada", "baseUrl": "https://www.adventuregear.ca", "path": "/sleeping-bags", "dealType": "Sale", "finalSale": false, "maxPages": 7 },
+    { "retailer": "Adventure Gear Canada", "baseUrl": "https://www.adventuregear.ca", "path": "/mattresses-pads", "dealType": "Sale", "finalSale": false, "maxPages": 4 },
+    { "retailer": "Adventure Gear Canada", "baseUrl": "https://www.adventuregear.ca", "path": "/hiking-backpacks", "dealType": "Sale", "finalSale": false, "maxPages": 3 },
+    { "retailer": "Adventure Gear Canada", "baseUrl": "https://www.adventuregear.ca", "path": "/pots-pans-cooksets", "dealType": "Sale", "finalSale": false, "maxPages": 4 },
+    { "retailer": "Adventure Gear Canada", "baseUrl": "https://www.adventuregear.ca", "path": "/stoves-campfires", "dealType": "Sale", "finalSale": false, "maxPages": 2 },
+    { "retailer": "Adventure Gear Canada", "baseUrl": "https://www.adventuregear.ca", "path": "/water-purifiers-filters", "dealType": "Sale", "finalSale": false, "maxPages": 2 },
+    { "retailer": "Adventure Gear Canada", "baseUrl": "https://www.adventuregear.ca", "path": "/hiking-bootstrail-runners", "dealType": "Sale", "finalSale": false, "maxPages": 2 },
+    { "retailer": "Adventure Gear Canada", "baseUrl": "https://www.adventuregear.ca", "path": "/compression-bags-dry-sacks", "dealType": "Sale", "finalSale": false, "maxPages": 3 },
+    { "retailer": "Adventure Gear Canada", "baseUrl": "https://www.adventuregear.ca", "path": "/bthe-great-big-agnes-sale-of-2024b", "dealType": "Sale", "finalSale": false, "maxPages": 2 }
+  ],
   "affiliateTemplates": {
     "MEC": "",
     "The Last Hunt": "",
@@ -231,7 +266,9 @@
     "Bass Pro Shops": "",
     "Adotec Gear": "",
     "Northern Ultralight": "",
-    "Atlas Outdoors": ""
+    "Atlas Outdoors": "",
+    "Boreal Ventures": "",
+    "Adventure Gear Canada": ""
   },
   "manualCsvSources": [
     "Atlas Outdoors (Wix + embedded Ecwid store — import via affiliate CSV or snapshot update)",
