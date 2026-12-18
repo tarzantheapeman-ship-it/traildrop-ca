@@ -457,7 +457,7 @@ def main() -> int:
     out = {
         "generatedAt": dt.datetime.now(dt.timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z"),
         "currency": "CAD",
-        "note": "Collected from Canadian outdoor retailer feeds daily. Verify listings at checkout.",
+        "note": "The easiest way to find the best backpacking deals in Canada",
         "retailers": existing.get("retailers", {}),
         "deals": deals,
     }
