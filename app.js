@@ -393,6 +393,8 @@
     const retBase = getFilteredDeals("retailer");
     const retCounts = countBy(retBase, (d) => d.retailer);
     const allRetailers = [...new Set(state.deals.map((d) => d.retailer))].sort();
+    const selectedRetailers = state.retailersSelected.size;
+    $("retailer-count-label").textContent = selectedRetailers ? `${selectedRetailers} selected` : "";
     $("retailer-list").innerHTML = allRetailers
       .map((r) => {
         const info = state.retailers[r] || {};
