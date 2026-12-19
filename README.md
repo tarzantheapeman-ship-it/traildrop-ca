@@ -1,5 +1,7 @@
 # TrailDrop CA
 
+**Live site:** https://traildrop.ca
+
 A Canadian backpacking gear deal aggregator with multi-facet filtering, sorting, cross-retailer price comparison, product photos, side-by-side comparison, and a saved kit watchlist.
 
 ## Project Structure
