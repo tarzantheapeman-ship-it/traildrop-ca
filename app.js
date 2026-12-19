@@ -44,7 +44,7 @@
     document.head.appendChild(s);
   }
 
-  function adSlotHtml(slotKey, label, sizeHint, format = "horizontal") {
+  function adSlotHtml(slotKey, label, sizeHint, format = "auto") {
     if (isLiveAdConfig(slotKey)) {
       return `<ins class="adsbygoogle" style="display:block" data-ad-client="${esc(AD_CONFIG.clientId)}" data-ad-slot="${esc(AD_CONFIG.slots[slotKey])}" data-ad-format="${esc(format)}" data-full-width-responsive="true"></ins>`;
     }
@@ -630,7 +630,7 @@
           </article>
         `;
         if (inFeedCount < maxInFeed && (idx + 1) % step === 0 && idx + 1 < list.length) {
-          const adInner = adSlotHtml("inFeed", "In-Feed Banner", "Responsive full-width", "horizontal");
+          const adInner = adSlotHtml("inFeed", "In-Feed Banner", "Responsive full-width", "auto");
           if (adInner) {
             inFeedCount += 1;
             return `${card}<div class="ad-slot-wrap ad-infeed" aria-label="Advertisement">${adInner}</div>`;
@@ -1072,9 +1072,9 @@
 
   async function init() {
     bindEvents();
-    mountStaticAds();
     try {
       await loadDefault();
+      mountStaticAds();
     } catch {
       $("result-label").textContent = "Unable to load deals right now. Please refresh the page.";
     }
