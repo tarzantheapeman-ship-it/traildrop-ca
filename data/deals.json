@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-20T13:44:25Z",
+  "generatedAt": "2026-12-21T13:52:57Z",
   "currency": "CAD",
   "note": "The easiest way to find the best backpacking deals in Canada",
   "retailers": {
@@ -18776,6 +18776,31 @@
       "url": "https://www.sail.ca/en-ca/products/leatherman-rebar-multi-tool-1610025-26-004790001"
     },
     {
+      "id": "sail-leatherman-skeletool-cx-multi-tool",
+      "brand": "Leatherman",
+      "title": "Skeletool CX Multi-Tool",
+      "category": "Accessories & Lighting",
+      "retailer": "SAIL",
+      "salePrice": 107.96,
+      "regularPrice": 134.95,
+      "discountPct": 20,
+      "dealType": "Sale",
+      "inStock": true,
+      "finalSale": false,
+      "canadianBrand": false,
+      "ultralight": false,
+      "gender": "Unisex",
+      "capacity": null,
+      "volumeL": null,
+      "tempC": null,
+      "season": null,
+      "rating": null,
+      "color": null,
+      "compareGroup": null,
+      "imageUrl": "https://cdn.shopify.com/s/files/1/0667/0267/2032/files/leathermanca-833132_onyx__01.jpg?v=1792251174",
+      "url": "https://www.sail.ca/en-ca/products/leatherman-skeletool-cx-multi-tool-1614387-26-008650001"
+    },
+    {
       "id": "sail-coleman-triton-2-burner-camp-stove",
       "brand": "Coleman",
       "title": "Triton+ 2-Burner Camp Stove",
@@ -20910,7 +20935,7 @@
       "regularPrice": 71.99,
       "discountPct": 17,
       "dealType": "Sale",
-      "inStock": true,
+      "inStock": false,
       "finalSale": false,
       "canadianBrand": false,
       "ultralight": true,
