@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-27T13:39:41Z",
+  "generatedAt": "2026-12-28T13:56:07Z",
   "currency": "CAD",
   "note": "The easiest way to find the best backpacking deals in Canada",
   "retailers": {
@@ -3476,6 +3476,31 @@
       "url": "https://www.mountainwarehouse.com/ca/p/015705/mw/ultimate-self-inflating-sleeping-pad/"
     },
     {
+      "id": "sail-yeti-daytrip-lunch-bag-6-l",
+      "brand": "YETI",
+      "title": "Daytrip Lunch Bag - 6 L",
+      "category": "Accessories & Lighting",
+      "retailer": "SAIL",
+      "salePrice": 52.5,
+      "regularPrice": 105.0,
+      "discountPct": 50,
+      "dealType": "Sale",
+      "inStock": true,
+      "finalSale": false,
+      "canadianBrand": false,
+      "ultralight": false,
+      "gender": "Youth",
+      "capacity": null,
+      "volumeL": 6,
+      "tempC": null,
+      "season": null,
+      "rating": null,
+      "color": null,
+      "compareGroup": null,
+      "imageUrl": "https://cdn.shopify.com/s/files/1/0667/0267/2032/files/yeti-daytrip-6l-insulated_classic-navy__01.jpg?v=1792141576",
+      "url": "https://www.sail.ca/en-ca/products/yeti-daytrip-lunch-bag-6-l-1596973"
+    },
+    {
       "id": "sail-the-north-face-jester-backpack-22-l-women-s",
       "brand": "The North Face",
       "title": "Jester Backpack - 22 L - Women's",
@@ -4449,31 +4474,6 @@
       "compareGroup": null,
       "imageUrl": "https://cdn.shopify.com/s/files/1/0667/0267/2032/files/northfac-nf0a81cp-l_p6c__01.jpg?v=1792228912",
       "url": "https://www.sail.ca/en-ca/products/the-north-face-trail-lite-down-sleeping-bag-7-c-long-adult-1040130"
-    },
-    {
-      "id": "sail-yeti-hopper-flip-12-soft-sided-cooler",
-      "brand": "YETI",
-      "title": "Hopper Flip 12 Soft-sided Cooler",
-      "category": "Accessories & Lighting",
-      "retailer": "SAIL",
-      "salePrice": 175.0,
-      "regularPrice": 350.0,
-      "discountPct": 50,
-      "dealType": "Sale",
-      "inStock": true,
-      "finalSale": false,
-      "canadianBrand": false,
-      "ultralight": false,
-      "gender": "Unisex",
-      "capacity": null,
-      "volumeL": null,
-      "tempC": null,
-      "season": null,
-      "rating": null,
-      "color": null,
-      "compareGroup": null,
-      "imageUrl": "https://cdn.shopify.com/s/files/1/0667/0267/2032/files/yeti-flip-12_navy__01.jpg?v=1793360782",
-      "url": "https://www.sail.ca/en-ca/products/yeti-hopper-flip-12-soft-sided-cooler-1362440"
     },
     {
       "id": "sail-the-north-face-base-camp-soft-sided-cooler-14-5-l",
@@ -14851,6 +14851,31 @@
       "url": "https://www.sail.ca/en-ca/products/yeti-roadie-15-hard-sided-cooler-1597210"
     },
     {
+      "id": "sail-yeti-hopper-flip-12-soft-sided-cooler",
+      "brand": "YETI",
+      "title": "Hopper Flip 12 Soft-sided Cooler",
+      "category": "Accessories & Lighting",
+      "retailer": "SAIL",
+      "salePrice": 231.0,
+      "regularPrice": 330.0,
+      "discountPct": 30,
+      "dealType": "Sale",
+      "inStock": true,
+      "finalSale": false,
+      "canadianBrand": false,
+      "ultralight": false,
+      "gender": "Unisex",
+      "capacity": null,
+      "volumeL": null,
+      "tempC": null,
+      "season": null,
+      "rating": null,
+      "color": null,
+      "compareGroup": null,
+      "imageUrl": "https://cdn.shopify.com/s/files/1/0667/0267/2032/files/yeti-flip-12_charcoal__01.jpg?v=1793360782",
+      "url": "https://www.sail.ca/en-ca/products/yeti-hopper-flip-12-soft-sided-cooler-1597002"
+    },
+    {
       "id": "sail-garmont-9-81-engage-gore-tex-hiking-boots-unisex",
       "brand": "Garmont",
       "title": "9.81 Engage Gore-Tex Hiking Boots - Unisex",
@@ -15201,6 +15226,31 @@
       "url": "https://geartrade.ca/products/nemo-equipment-disco%E2%84%A2-womens-regular-30f-1c-down-endless-promise-sleeping-bag-2026"
     },
     {
+      "id": "geartrade-nemo-nemo-equipment-disco-men-s-30f-1c-endless-promise",
+      "brand": "NEMO",
+      "title": "Nemo Equipment - Disco™ Men's 30F (-1C) Endless Promise Down Sleeping Bag PAST SEASON",
+      "category": "Sleeping Bags & Quilts",
+      "retailer": "Geartrade",
+      "salePrice": 279.99,
+      "regularPrice": 399.99,
+      "discountPct": 30,
+      "dealType": "Past Season",
+      "inStock": true,
+      "finalSale": false,
+      "canadianBrand": false,
+      "ultralight": false,
+      "gender": "Men's",
+      "capacity": null,
+      "volumeL": null,
+      "tempC": -1,
+      "season": null,
+      "rating": null,
+      "color": null,
+      "compareGroup": null,
+      "imageUrl": "https://cdn.shopify.com/s/files/1/0713/5769/4247/files/Untitled_design_3_fda86bac-7a70-4375-81b1-96df41ea6fd7.png?v=1780966762",
+      "url": "https://geartrade.ca/products/nemo-equipment-disco%E2%84%A2-mens-30f-1c-regular-endless-promise-sleeping-bag-2026-copy"
+    },
+    {
       "id": "sail-yeti-hopper-flip-18-soft-sided-cooler",
       "brand": "YETI",
       "title": "Hopper Flip 18 Soft-sided Cooler",
@@ -15249,31 +15299,6 @@
       "compareGroup": null,
       "imageUrl": "https://cdn.shopify.com/s/files/1/0667/0267/2032/files/yeti-hondo-beach-chair_navy__01.jpg?v=1792248869",
       "url": "https://www.sail.ca/en-ca/products/yeti-hondo-beach-chair-1597023"
-    },
-    {
-      "id": "geartrade-nemo-nemo-equipment-disco-men-s-30f-1c-endless-promise",
-      "brand": "NEMO",
-      "title": "Nemo Equipment - Disco™ Men's 30F (-1C) Endless Promise Down Sleeping Bag PAST SEASON",
-      "category": "Sleeping Bags & Quilts",
-      "retailer": "Geartrade",
-      "salePrice": 286.99,
-      "regularPrice": 409.99,
-      "discountPct": 30,
-      "dealType": "Past Season",
-      "inStock": true,
-      "finalSale": false,
-      "canadianBrand": false,
-      "ultralight": false,
-      "gender": "Men's",
-      "capacity": null,
-      "volumeL": null,
-      "tempC": -1,
-      "season": null,
-      "rating": null,
-      "color": null,
-      "compareGroup": null,
-      "imageUrl": "https://cdn.shopify.com/s/files/1/0713/5769/4247/files/Untitled_design_3_fda86bac-7a70-4375-81b1-96df41ea6fd7.png?v=1780966762",
-      "url": "https://geartrade.ca/products/nemo-equipment-disco%E2%84%A2-mens-30f-1c-regular-endless-promise-sleeping-bag-2026-copy"
     },
     {
       "id": "sail-the-north-face-sequoia-4-tent-4-person",
@@ -22953,7 +22978,7 @@
     {
       "id": "sail-merrell-moab-3-waterproof-hiking-shoes-men-s",
       "brand": "Merrell",
-      "title": "Moab 3 Waterproof Hiking Shoes - Men's",
+      "title": "Moab 3 Waterproof Hiking Shoes - Men’s",
       "category": "Footwear",
       "retailer": "SAIL",
       "salePrice": 134.99,
@@ -22972,8 +22997,8 @@
       "rating": null,
       "color": null,
       "compareGroup": null,
-      "imageUrl": "https://cdn.shopify.com/s/files/1/0667/0267/2032/files/wolverin-j00005784_200-earthen__01.jpg?v=1792141462",
-      "url": "https://www.sail.ca/en-ca/products/merrell-moab-3-waterproof-hiking-shoes-men-s-1593396"
+      "imageUrl": "https://cdn.shopify.com/s/files/1/0667/0267/2032/files/wolverin-j035861_olive__01.jpg?v=1792038006",
+      "url": "https://www.sail.ca/en-ca/products/merrell-moab-3-waterproof-hiking-shoes-men-s-1424911"
     },
     {
       "id": "sail-merrell-moab-3-waterproof-hiking-shoes-men-s-wide",
@@ -31035,7 +31060,7 @@
       "regularPrice": 39.99,
       "discountPct": 20,
       "dealType": "Sale",
-      "inStock": true,
+      "inStock": false,
       "finalSale": false,
       "canadianBrand": false,
       "ultralight": false,
@@ -32447,8 +32472,8 @@
       "rating": null,
       "color": null,
       "compareGroup": null,
-      "imageUrl": "https://cdn.shopify.com/s/files/1/0667/0267/2032/files/katadync-8021574_blue__01.jpg?v=1792143273",
-      "url": "https://www.sail.ca/en-ca/products/katadyn-befree-ac-water-bottle-with-purifier-700-ml-1696644-26-071780001"
+      "imageUrl": "https://cdn.shopify.com/s/files/1/0667/0267/2032/files/katadync-8021571_smoke__01.jpg?v=1792143274",
+      "url": "https://www.sail.ca/en-ca/products/katadyn-befree-ac-water-bottle-with-purifier-700-ml-1696642-26-071770001"
     },
     {
       "id": "sail-katadyn-explorer-activated-carbon-refills-2-pk",
@@ -38722,8 +38747,8 @@
       "rating": null,
       "color": null,
       "compareGroup": null,
-      "imageUrl": "https://cdn.shopify.com/s/files/1/0667/0267/2032/files/blackca-bd112560_4034-midnight-b__01.jpg?v=1792141943",
-      "url": "https://www.sail.ca/en-ca/products/black-diamond-trail-vista-flz-trekking-poles-2-pk-1600983"
+      "imageUrl": "https://cdn.shopify.com/s/files/1/0667/0267/2032/files/blackca-x-bd112560_midnight-blue__01.jpg?v=1792140473",
+      "url": "https://www.sail.ca/en-ca/products/black-diamond-trail-vista-flz-trekking-poles-2-pk-1563813"
     },
     {
       "id": "geartrade-appalachian-gear-company-alpalite-hoodie",
