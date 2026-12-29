@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-28T13:56:07Z",
+  "generatedAt": "2026-12-29T13:53:18Z",
   "currency": "CAD",
   "note": "The easiest way to find the best backpacking deals in Canada",
   "retailers": {
@@ -17531,8 +17531,8 @@
       "title": "Hike+ Light Hiking Socks - Men's",
       "category": "Footwear",
       "retailer": "SAIL",
-      "salePrice": 20.99,
-      "regularPrice": 27.99,
+      "salePrice": 21.0,
+      "regularPrice": 28.0,
       "discountPct": 25,
       "dealType": "Sale",
       "inStock": true,
@@ -17547,8 +17547,8 @@
       "rating": null,
       "color": null,
       "compareGroup": null,
-      "imageUrl": "https://cdn.shopify.com/s/files/1/0667/0267/2032/files/icebreak-ib105103_282-loden__01.jpg?v=1793331598",
-      "url": "https://www.sail.ca/en-ca/products/icebreaker-hike-light-hiking-socks-men-s-777618"
+      "imageUrl": "https://cdn.shopify.com/s/files/1/0667/0267/2032/files/icebreak-ib0a578o_0fb-black-obsid__01.jpg?v=1792238893",
+      "url": "https://www.sail.ca/en-ca/products/icebreaker-hike-light-hiking-socks-men-s-1447290"
     },
     {
       "id": "sail-icebreaker-hike-light-hiking-socks-women-s",
@@ -17556,8 +17556,8 @@
       "title": "Hike+ Light Hiking Socks - Women's",
       "category": "Footwear",
       "retailer": "SAIL",
-      "salePrice": 20.99,
-      "regularPrice": 27.99,
+      "salePrice": 21.0,
+      "regularPrice": 28.0,
       "discountPct": 25,
       "dealType": "Sale",
       "inStock": true,
@@ -17572,8 +17572,8 @@
       "rating": null,
       "color": null,
       "compareGroup": null,
-      "imageUrl": "https://cdn.shopify.com/s/files/1/0667/0267/2032/files/icebreak-ib105099_271-mink__01.jpg?v=1792132754",
-      "url": "https://www.sail.ca/en-ca/products/icebreaker-hike-light-hiking-socks-women-s-777613"
+      "imageUrl": "https://cdn.shopify.com/s/files/1/0667/0267/2032/files/icebreak-ib0a578k_0d7-dusty-clay-__01.jpg?v=1792238910",
+      "url": "https://www.sail.ca/en-ca/products/icebreaker-hike-light-hiking-socks-women-s-1447279"
     },
     {
       "id": "sail-smartwool-hike-light-hiking-socks-unisex",
@@ -18322,8 +18322,8 @@
       "rating": null,
       "color": null,
       "compareGroup": null,
-      "imageUrl": "https://cdn.shopify.com/s/files/1/0667/0267/2032/files/icebreak-ib105101_285-black__01.jpg?v=1793360561",
-      "url": "https://www.sail.ca/en-ca/products/icebreaker-hike-medium-hiking-socks-men-s-777616"
+      "imageUrl": "https://cdn.shopify.com/s/files/1/0667/0267/2032/files/icebreak-ib0a578m_0fb-black-obsid__01_124e82f4-12d2-43d3-9975-05fa53b24c12.jpg?v=1792238890",
+      "url": "https://www.sail.ca/en-ca/products/icebreaker-hike-medium-hiking-socks-men-s-1447283"
     },
     {
       "id": "sail-smartwool-hike-light-mountain-moon-hiking-socks-women-s",
@@ -19422,8 +19422,8 @@
       "rating": null,
       "color": null,
       "compareGroup": null,
-      "imageUrl": "https://cdn.shopify.com/s/files/1/0667/0267/2032/files/petzl-e061ab_black__01_d8319f62-743a-4daa-8e9d-4d74480d2c3f.jpg?v=1792139692",
-      "url": "https://www.sail.ca/en-ca/products/petzl-tikka-headlamp-1502021"
+      "imageUrl": "https://cdn.shopify.com/s/files/1/0667/0267/2032/files/petzl-e061aa0_grey__01.jpg?v=1792134200",
+      "url": "https://www.sail.ca/en-ca/products/petzl-tikka-headlamp-819104"
     },
     {
       "id": "sail-sea-to-summit-frontier-utensils-set-3-pk",
@@ -19635,7 +19635,7 @@
       "regularPrice": 47.99,
       "discountPct": 25,
       "dealType": "Sale",
-      "inStock": true,
+      "inStock": false,
       "finalSale": false,
       "canadianBrand": false,
       "ultralight": true,
