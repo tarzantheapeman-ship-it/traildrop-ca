@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-30T13:51:03Z",
+  "generatedAt": "2026-12-31T13:52:31Z",
   "currency": "CAD",
   "note": "The easiest way to find the best backpacking deals in Canada",
   "retailers": {
@@ -39351,6 +39351,31 @@
       "url": "https://www.sail.ca/en-ca/products/leki-skytera-lite-trekking-poles-2-pk-1559988-25-060230001"
     },
     {
+      "id": "sail-leki-makalu-cork-lite-trekking-poles-2-pk",
+      "brand": "Leki",
+      "title": "Makalu Cork Lite Trekking Poles - 2/PK",
+      "category": "Accessories & Lighting",
+      "retailer": "SAIL",
+      "salePrice": 176.0,
+      "regularPrice": 220.0,
+      "discountPct": 20,
+      "dealType": "Sale",
+      "inStock": true,
+      "finalSale": false,
+      "canadianBrand": false,
+      "ultralight": true,
+      "gender": "Unisex",
+      "capacity": null,
+      "volumeL": null,
+      "tempC": null,
+      "season": null,
+      "rating": null,
+      "color": null,
+      "compareGroup": null,
+      "imageUrl": "https://cdn.shopify.com/s/files/1/0667/0267/2032/files/sportdinaco-656210893s_blue__01.jpg?v=1792140439",
+      "url": "https://www.sail.ca/en-ca/products/leki-makalu-cork-lite-trekking-poles-2-pk-1559986-25-060220001"
+    },
+    {
       "id": "sail-coleman-skydome-dark-room-tent-4-person",
       "brand": "Coleman",
       "title": "Skydome Dark Room Tent - 4-Person",
@@ -45535,7 +45560,7 @@
       "regularPrice": 131.99,
       "discountPct": 10,
       "dealType": "Sale",
-      "inStock": true,
+      "inStock": false,
       "finalSale": false,
       "canadianBrand": false,
       "ultralight": true,
